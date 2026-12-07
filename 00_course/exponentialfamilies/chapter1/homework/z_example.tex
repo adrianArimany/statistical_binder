@@ -1,0 +1,48 @@
+\documentclass[../../main.tex]{subfiles} % this file is 3 folders below main.tex
+\begin{document}
+% EXAMPLE homework, only here to show the structure. Replace with your own.
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={},
+  duedate={},
+  toc=true,
+  label=asg:hw1-
+]
+\subsection{}
+
+\begin{eq}[title]{eq:1}
+a
+\end{eq}
+Solving \eqref{eq:gbm} gives $S_t = S_0\exp\!\big((r-\tfrac12\sigma^2)t+\sigma W_t\big)$.
+
+\subsection{Links across the binder}
+Citations: a work I read \parencite{Efron2022}, and one I only know
+secondhand \citeas[p.~12]{Fisher1922}{Efron2022} (it is in \texttt{secondary.bib}).\\
+Equation: \eqnameref{eq:1} (same homework, always works).\\
+Other course: the exponential families of \cref{asg:stats-hw12}
+(\nameref{asg:stats-hw12}). This one only resolves when you compile
+\texttt{main.tex}; compiled on its own this homework shows ``??'' there.
+
+
+\subsection{Warm-up}            % exercise directly under the assignment
+Recall \eqnameref{eq:1} from \cref{asg:qf-hw1}.
+
+\section{1}
+\subsection{2}            % exercise under a section
+\begin{eq}[Black--Scholes PDE]{eq:bs}
+  \partial_t V + \tfrac12\sigma^2 S^2 \partial_{SS} V + r S\,\partial_S V - rV = 0 .
+\end{eq}
+\subsection{3}
+
+\section{Greeks}
+\begin{exer}[1]
+Compute $\Delta = \partial_S V$.
+\end{exer}
+
+See \cref{asg:qf-hw2}, \autoref{asg:qf-hw1}, \nameref{asg:qf-hw2}, \eqref{eq:bs}.
+
+
+\end{assignment}
+\BinderBibliography
+\end{document}

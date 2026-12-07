@@ -1,0 +1,123 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sty/docEnv/envExample}[2026/11/17 Example environment]
+
+% ---------------------------------------------------------------
+% Counters
+% ---------------------------------------------------------------
+\newcounter{mexample}            % automatic numbering
+% For per-section numbering (e.g. "Example 2.3"), use instead:
+% \newcounter{mexample}[section]
+% \renewcommand{\themexample}{\thesection.\arabic{mexample}}
+
+\newcounter{mexample@manual}     % dummy counter: unique hyperref anchor
+                                 % when a manual number is used
+
+% Names used by \autoref (hyperref)
+\providecommand{\mexampleautorefname}{Example}
+\providecommand{\mexample@manualautorefname}{Example}
+
+% Names used by \cref / \Cref (cleveref), only if it is loaded.
+% (Set right away, not in \AtBeginDocument: there they were not picked up
+%  and \cref printed "?? 1".)
+\@ifpackageloaded{cleveref}{%
+  \crefname{mexample}{example}{examples}%
+  \Crefname{mexample}{Example}{Examples}%
+  \crefname{mexample@manual}{example}{examples}%
+  \Crefname{mexample@manual}{Example}{Examples}%
+}{}
+
+% End-of-example marker (set to {} to disable)
+\newcommand{\mexampleendmark}{\ensuremath{\diamond}}
+
+% ---------------------------------------------------------------
+% Helpers
+% ---------------------------------------------------------------
+\newcommand{\mex@ifblank}[1]{%
+  \if\relax\detokenize{#1}\relax
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi}
+
+\newcommand{\mex@setauto}{%
+  \refstepcounter{mexample}%
+  \protected@edef\mex@number{\themexample}}
+
+\newcommand{\mex@setmanual}[1]{%
+  \refstepcounter{mexample@manual}%
+  \protected@edef\mex@number{#1}%
+  \protected@edef\@currentlabel{#1}%
+  \@ifundefined{cref@currentlabel}{}{\protected@edef\cref@currentlabel{[mexample][0][]#1}}% \cref shows the manual number
+}
+
+% Stores a name/title for \nameref with any \footnote / \footnotemark removed:
+% the heading keeps its footnote, the stored copy (used by \nameref and
+% written to the .aux file) does not. Without this, a \footnote in a name
+% stops the compile with "Use of \\smash doesn't match its definition", and
+% with \protect\footnote every \nameref would print a duplicate footnote.
+% Works with or without \protect in front of \footnote.
+\ExplSyntaxOn
+\providecommand{\mstore@labelname}[1]{
+  \group_begin:
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_remove_all:Nn \l_tmpa_tl { \protect } % typed \protect's are not needed here
+    \def\footnote##1{} % plain macros: expand to nothing inside the copy
+    \def\footnotemark{}
+    \protected@xdef\mstore@tmp{\l_tmpa_tl}
+  \group_end:
+  \let\@currentlabelname\mstore@tmp
+}
+\ExplSyntaxOff
+
+
+% ---------------------------------------------------------------
+% Environment
+%   #1 = manual number (optional; empty or omitted -> automatic)
+%   #2 = title       (optional; shown in parentheses)
+%   #3 = label       (optional; default is ex:<number>)
+% ---------------------------------------------------------------
+\NewDocumentEnvironment{mexample}{o o o}
+{%
+  \par\medskip\noindent
+  % --- title for \nameref ---
+  \IfNoValueTF{#2}{\def\@currentlabelname{}}{\mstore@labelname{#2}}%
+  % --- number ---
+  \IfNoValueTF{#1}
+    {\mex@setauto}
+    {\mex@ifblank{#1}{\mex@setauto}{\mex@setmanual{#1}}}%
+  % --- label ---
+  \IfNoValueTF{#3}
+    {\label{ex:\mex@number}}
+    {\mex@ifblank{#3}{\label{ex:\mex@number}}{\label{#3}}}%
+  % --- heading ---
+  \textbf{Example \mex@number}%
+  \IfNoValueF{#2}{\mex@ifblank{#2}{}{\ (\textit{#2})}}%
+  \textbf{.}\par\noindent\ignorespaces
+}
+{%
+  \ifx\mexampleendmark\@empty\else
+    \hfill\mexampleendmark
+  \fi
+  \par\medskip
+}
+
+% Convenience reference command
+\newcommand{\exref}[1]{Example~\ref{#1}}
+
+\endinput
+
+
+
+% \begin{mexample}
+% The integers $\mathbb{Z}$ under addition form a group. (Label: ex:1)
+% \end{mexample}
+
+% \begin{mexample}[][Non-abelian group][ex:s3]
+% The symmetric group $S_3$ is not abelian.
+% \end{mexample}
+
+% \begin{mexample}[A.2]
+% Manually numbered, auto-labelled as ex:A.2.
+% \end{mexample}
+
+% See \exref{ex:s3}, \ref{ex:A.2}, \autoref{ex:1}, or \cref{ex:s3}.

@@ -1,0 +1,22 @@
+% exponentialfamilies/chapter1/subbinder1.tex  --  for exponential families
+% Compile THIS file to get only this chapter.
+\documentclass[../../../main.tex]{subfiles} % this file is 3 folders below main.tex
+\begin{document}
+
+\chapter{One Parameter Exponential Family}   % assignments below are numbered 1.1, 1.2, ...
+
+\IfBinderTop{\tableofcontents}
+
+% only when you compile THIS chapter alone (not inside the course, not in main)
+\IfBinderTopTF{\noindent\textit{Compiled only Chapter: One Parameter Exponential Family}}{}
+
+% homework on its own page after the chapter heading, but only when the
+% chapter is part of a binder (the course or main.tex)
+\IfSubBinderTF{}{\newpage} 
+
+
+\subfile{homework/assigment1}
+\subfile{review/review1}
+
+\BinderBibliography
+\end{document}

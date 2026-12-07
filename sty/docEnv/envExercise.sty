@@ -1,0 +1,206 @@
+% sty/docEnv/envExercise.sty
+\ProvidesPackage{sty/docEnv/envExercise}
+
+% xparse's "g" argument type (an optional {group}, used by the
+% \ExercisesAsSubsections body argument below) needs the full xparse
+% package, not just the reduced copy the LaTeX kernel loads for
+% \NewDocumentCommand. Requiring it here means this file works
+% regardless of what else has or hasn't loaded xparse yet.
+\RequirePackage{xparse}
+
+\makeatletter
+
+% ------------------------------------------------------------------
+% Shared helpers (needed by BOTH versions of the environment)
+% ------------------------------------------------------------------
+
+% Counter
+\newcounter{ejercicio}
+
+% Counts assignments (stepped by \ResetEjercicios at every \begin{assignment}).
+% Only used to give hyperlink targets unique names: every assignment has an
+% "Ex 1", so without it all links/bookmarks named "Ex 1" would collide and
+% clicking could jump to the wrong assignment.
+\newcounter{ex@asgn}
+\newcommand{\ex@tgt}[1]{ex:\arabic{ex@asgn}.\arabic{section}.#1}% assignment.section.exercise
+\AtBeginDocument{%
+  \renewcommand{\theHsubsection}{asg\arabic{ex@asgn}.\theHsection.\arabic{subsection}}%
+}
+
+% Level of the exercise entries in the PDF outline (sidebar bookmarks).
+% By default it is chosen automatically so exercises sit right below the
+% current heading (\subsection level under a \section; directly under a
+% \chapter when there are no sections). To force a level, in your document:
+%   \renewcommand{\ExerciseBookmarkLevel}{1}
+\providecommand{\asgn@leveloffset}{0}% set to 1 by the class inside a chapter
+\newcommand{\ex@autolevel}{%
+  \the\numexpr
+  \ifcsname c@chapter\endcsname
+    \ifnum\value{section}>0 2\else 1\fi
+  \else 2\fi
+  +\asgn@leveloffset\relax}
+\newcommand{\ExerciseBookmarkLevel}{\ex@autolevel}
+
+% Number shown for an exercise: ONLY the subsection counter, without the
+% chapter/section prefix (so "0.0.3" or "1.2.3" becomes just "3").
+% To get the full number back, use:  \newcommand{\ex@num}{\thesubsection}
+\newcommand{\ex@num}{\arabic{subsection}}
+
+% This macro will contain the clickable list (rebuilt from .aux)
+\gdef\ExerciseHeaderList{}
+
+% Called from .aux to append one entry
+\newcommand{\ex@add}[2]{%
+  \g@addto@macro\ExerciseHeaderList{%
+    \hyperlink{\ex@tgt{#1}}{\textsuperscript{#1}}%
+    \if\relax\detokenize{#2}\relax\else{\scriptsize(#2)}\fi
+    \hspace{0.6em}%
+  }%
+}
+
+% Write entry to .aux (so next run has full list from page 1)
+\newcommand{\ex@writeaux}[2]{%
+  \protected@write\@auxout{}{%
+    \string\ex@add{#1}{#2}%
+  }%
+}
+
+% Reset per-assignment
+\newcommand{\ResetEjercicios}{%
+  \stepcounter{ex@asgn}% new link namespace for this assignment
+  \setcounter{subsection}{0}% <-- treat as subsection units
+  \setcounter{ejercicio}{0}%
+  \gdef\ExerciseHeaderList{}%
+}
+
+% ------------------------------------------------------------------
+% OLD environment (own counter). Comment out the active one below and
+% uncomment this one whenever you do not have the premium subscription.
+% ------------------------------------------------------------------
+% % \begin{exer}[<short name>] ... \end{exer}
+% % The body is automatically wrapped in a \quote environment,
+% % so you no longer need to type \begin{quote}...\end{quote} yourself.
+% \NewDocumentEnvironment{exer}{O{}}{%
+%   \refstepcounter{ejercicio}%
+%   \hypertarget{\ex@tgt{\theejercicio}}{}%
+%   \ex@writeaux{\theejercicio}{#1}%
+%   \par\noindent\textbf{Ex \theejercicio.}%
+%   \if\relax\detokenize{#1}\relax\else\ \textit{#1}\fi
+%   \par\smallskip
+%   \quote
+% }{%
+%   \endquote
+%   \par\vspace{1em}%
+% }
+
+% ------------------------------------------------------------------
+% NEW environment (advances the subsection counter)
+% \begin{exer}[<short name>] ... \end{exer}
+% ------------------------------------------------------------------
+\NewDocumentEnvironment{exer}{O{}}{%
+  % advance subsection (LaTeX now "recognizes" this as a subsection step)
+  \refstepcounter{subsection}%
+  % keep your own counter synced (optional)
+  \setcounter{ejercicio}{\value{subsection}}%
+
+  % make name/label info consistent for nameref/bookmarks
+  \protected@edef\ex@name{Ex \ex@num}%
+  \if\relax\detokenize{#1}\relax\else
+    \protected@edef\ex@name{Ex \ex@num: #1}%
+  \fi
+  \protected@edef\@currentlabelname{\ex@name}%
+  \protected@edef\@currentlabel{\ex@num}%
+
+  % entry in the PDF outline/bookmarks panel (like a real subsection)
+  % (the title is given as raw text on purpose: hyperref cannot convert the
+  %  \protect'ed \ex@name into a PDF string)
+  \edef\ex@lvl{\ExerciseBookmarkLevel}%
+  \if\relax\detokenize{#1}\relax
+    \pdfbookmark[\ex@lvl]{Ex \ex@num}{exbm.\theHsubsection}%
+  \else
+    \pdfbookmark[\ex@lvl]{Ex \ex@num: #1}{exbm.\theHsubsection}%
+  \fi
+
+  % your hyperlink target + aux list (use subsection number)
+  \hypertarget{\ex@tgt{\ex@num}}{}%
+  \ex@writeaux{\ex@num}{#1}%
+
+  % visual formatting unchanged
+  \par\noindent\textbf{Ex \ex@num.}%
+  \if\relax\detokenize{#1}\relax\else\ \textit{#1}\fi
+  \par\smallskip
+}{%
+  \par\vspace{1em}%
+}
+
+% ------------------------------------------------------------------
+% OPTIONAL MODE: exercises written as real \subsection{...}
+%
+% Why: Overleaf's "File outline" (left sidebar) only reads real sectioning
+% commands (\chapter, \section, \subsection, ...) from the source text; it
+% does not run LaTeX, so it cannot see \begin{exer}. In this mode you type
+%     \subsection{Short name}
+% and get the same look ("Ex n. Short name"), the same clickable list,
+% the same PDF bookmarks, and an entry in Overleaf's File outline.
+%
+% Use it once in the preamble, AFTER loading this package:
+%     \ExercisesAsSubsections
+% \subsection*{...} is left untouched (unnumbered, not an exercise).
+% ------------------------------------------------------------------
+% \ifex@saved   (global): the original LaTeX commands have been saved once.
+% \ifex@subsmode (local) : exercise mode is currently on. It is local, like
+%   the commands it describes, so it is undone together with them at the end
+%   of a group (e.g. at \end{assignment}).
+\newif\ifex@saved \ex@savedfalse
+\newif\ifex@subsmode \ex@subsmodefalse
+\newcommand{\ExercisesAsSubsections}{%
+  \ifex@saved\else % save the ORIGINAL commands only once, ever
+    \global\let\ex@origsubsection\subsection
+    \global\let\ex@origthesubsection\thesubsection
+    \global\let\ex@origseccntformat\@seccntformat
+    \global\ex@savedtrue
+  \fi
+  \ex@subsmodetrue
+  \renewcommand{\thesubsection}{\arabic{subsection}}%
+  \def\ex@seccnt@subsection{\textbf{Ex \thesubsection.}\ }%
+  \renewcommand*{\@seccntformat}[1]{%
+    \ifcsname ex@seccnt@##1\endcsname
+      \csname ex@seccnt@##1\endcsname
+    \else
+      \ex@origseccntformat{##1}%
+    \fi}%
+  \renewcommand{\subsection}{\@ifstar{\ex@origsubsection*}{\ex@sub}}%
+}
+% ------------------------------------------------------------------
+% Switch back to ordinary subsections (undoes \ExercisesAsSubsections).
+% Can be used in the preamble or anywhere in the document, e.g. before an
+% appendix or an assignment where you want normal "1.2 Title" subsections:
+%     \NormalSubsections
+% Call \ExercisesAsSubsections again to switch the exercise mode back on.
+% (\begin{exer} ... \end{exer} keeps working in both modes.)
+% ------------------------------------------------------------------
+\newcommand{\NormalSubsections}{%
+  \ifex@subsmode
+    \ex@subsmodefalse
+    \let\subsection\ex@origsubsection
+    \let\thesubsection\ex@origthesubsection
+    \let\@seccntformat\ex@origseccntformat
+  \fi
+}
+
+% #1 = optional short name, #2 = title, #3 = optional body (a {group})
+% \subsection{Title}                body typed normally below, as before
+% \subsection{Title}{Body text}     body typed as a third argument instead
+% \subsection[Short]{Title}{Body}   short name + title + body
+\NewDocumentCommand{\ex@sub}{o m g}{%
+  \IfNoValueTF{#1}{\ex@subdo{#2}{#2}}{\ex@subdo{#1}{#2}}%
+  \IfValueT{#3}{\par\smallskip #3\par}%
+}
+% #1 = short name (list, bookmark, TOC), #2 = full title shown in the heading
+\newcommand{\ex@subdo}[2]{%
+  \ex@origsubsection[\texorpdfstring{}{Ex \arabic{subsection}: }#1]{\normalfont\itshape #2}%
+  \hypertarget{\ex@tgt{\arabic{subsection}}}{}%
+  \ex@writeaux{\arabic{subsection}}{#1}%
+}
+
+\makeatother

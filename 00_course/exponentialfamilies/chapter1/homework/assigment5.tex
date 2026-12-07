@@ -1,0 +1,57 @@
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={Homework 1.5 },
+  duedate={December 2, 2026},
+  toc=true,
+  exlist = false,
+  label= asg:hw5
+]
+
+\subsection[1.5]{Homework 1.5}{
+Prove Lemma 1.1: Let $\mathcal{G}=\{g_\eta(y)=e^{\eta y-\psi(\eta)}g_0(y):\eta\in A\}$ be a one-parameter exponential family on $\mathcal{Y}=[y_0,y_1]$, with carrier measure $m(dy)=dy$ (Lebesgue measure). Assume that $g_0$ is strictly positive and continuously
+differentiable on $[y_0,y_1]$, and let
+\[
+  l_0(y)=\log g_0(y), \qquad l_0'(y)=\frac{d\,l_0(y)}{dy}=\frac{g_0'(y)}{g_0(y)} .
+\]
+Then for every $\eta\in A$,
+\[
+  E_\eta\bigl[-l_0'(y)\bigr] \;=\; \eta-\bigl(g_\eta(y_1)-g_\eta(y_0)\bigr).
+\]
+In particular, if $g_\eta(y_0)=g_\eta(y_1)=0$ (or $g_\eta(y)\to 0$ at the extremes of
+$\mathcal{Y}$), then $-l_0'(y)$ is an unbiased estimate of $\eta$.
+}
+\begin{proof}[proof for Lemma 1.1]
+Recall that\footnote{In case you forgot, when finding the expected value on the exponential family, only the term with $f(y)$ is substitute in the evaluation, the rest, i.e. the density "$e^{y\eta-\psi(\eta)}g_0(y)$" and measure "$g_0(y)m(dy)$" remain unaffected. This is cited as the Law Of The Unconscious Statistician \href{https://en.wikipedia.org/wiki/Law_of_the_unconscious_statistician}{(LOTUS)}.}
+\[
+E_{\eta}[f(y)] = \int_{\mathcal{Y}} f(y)e^{y\eta - \psi(\eta)}g_0(y)m(dy)
+\]
+
+Now let $f(y) := -l_0'(y)$,  that to say by chain rule:
+\[
+-l_0'(y) = -\frac{dl_0(y)}{dy} = -\frac{d\ln(g_0(y))}{dy} = - \frac{1}{g_0(y)}\cdot g_0'(y)
+\]
+Since $\mathcal{Y} = [y_0,y_1]$ and $m(dy) = dy$\footnote{In Integration Theory, when we say that $m(y) = 1$ it simply refers to saying that we have the usual Riemann Integral, i.e. $m(dy) = dy$. More precisely, this means: if $g_0$ is positive (so that the $\log(g_0)$ is well defined) and continuously differentiable on $[y_0,y_1]$, then everything is a Riemann integral of continuous function.} , then by LOTUS we have
+\[
+E_{\eta}[-l_0'(y)] = \int_{y_0}^{y_1} - \frac{g_0'(y)}{g_0(y)}\cdot e^{y\eta - \psi(\eta)}g_0(y) dy = \int_{y_0}^{y_1} - g_0'(y)\cdot e^{y\eta - \psi(\eta)} dy 
+\]
+We going to use integration by parts, where for notation we take $v' = - g_0'(y)$ and $u = e^{y\eta - \psi(\eta)}$. Since $g_0'(y)$ is continuous, then by Fundamental Theorem of Calculus, $\int v' dy =  -g_0(y)$; meanwhile, for $u$ we differentiate with respect to $y$ we have that $u' = \eta e^{y\eta - \psi(\eta)}$, resulting
+\[
+\int_{y_0}^{y_1} uv' dy = \underset{(A)}{[u\cdot v]_{y_0}^{y_1}} - \underset{(B)}{\int_{y_0}^{y_1} v\cdot u'\ dy}
+\]
+\begin{enumerate}
+    \item[$(A)$] $[uv]_{y_0}^{y_1} = -g_0(y_1)e^{y_1\eta - \psi(\eta)} -(-  g_0(y_0)e^{y_0\eta - \psi(\eta)}) = -g_{\eta}(y_1) + g_{\eta}(y_0)$, which for the aimed result it can be factored as $-(g_{\eta}(y_1) - g_{\eta}(y_0))$.
+    \item[$(B)$] 
+    \[
+    \int_{y_0}^{y_1} vu'dy = \int_{y_0}^{y_1}  -  \eta\cdot e^{y\eta - \psi(\eta)}\cdot g_0'(y) dy  = -\eta \underbrace{\int_{y_0}^{y_1} g_{\eta}(y)  dy}_{=1 \text{ normalization}} = -\eta 
+    \]
+\end{enumerate}
+Substituting $(A)$ and $(B)$  we get the desired result:
+\[
+E_{\eta}[-l_0'(y)] = (A) - (B) =  -(g_{\eta}(y_1) - g_{\eta}(y_0)) -(-\eta) = \eta -(g_{\eta}(y_1) - g_{\eta}(y_0))
+\]
+\end{proof}
+
+(Notice that if $g_{\eta}(y) = 0$ (or $\to  0$) at the extremes of $\mathcal{Y}$, then $-l_0'(y)$ is an unbiased estimate of $\eta$.)
+
+\end{assignment}

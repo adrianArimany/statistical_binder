@@ -1,0 +1,112 @@
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={Homework 1.7 },
+  duedate={December 2, 2026},
+  toc=true,
+  exlist = false,
+  label= asg:hw7
+]
+
+
+Recall Bracket Notation:
+
+\[
+Y \sim \left[ \underset{\text{ expectation }}{\dot{\psi}}, \underset{\text{ standard deviation }}{\ddot{\psi}^{1/2}}, \underset{\text{ skewness }}{\dddot{\psi}/\ddot{\psi}^{3/2}}, \underset{\text{ Kurtosis }}{\ddddot{\psi}/\ddot{\psi} ^2}\right]
+\]
+
+
+\subsection[1.7]{Homework 1.7}{
+Using definition 3, prove that for any sample $\bm{y}$, we have in the bracket notation: 
+\[
+\bar{y} \sim \left[\mu, \sqrt{\frac{V}{n}}, \frac{\gamma}{\sqrt{n}}, \frac{\delta}{n}\right]
+\]
+}
+\begin{proof}
+Let $y_1,\ldots,y_n \overset{\text{i.i.d.}}{\sim} g_\eta$ (repeated sampling), so that by independence the sample $\bm{y}=(y_1,\ldots,y_n)$ has joint density
+\[
+g^{(n)}_\eta(\bm{y})=\prod_{i=1}^n g_\eta(y_i)
+= e^{n(\eta\bar{y}-\psi(\eta))}\prod_{i=1}^n g_0(y_i).
+\]
+Now consider
+\[
+\exp\{n\psi(\eta)\} = \int\cdots \int_{\mathcal{Y}^n}e^{n(\eta \bar{y})} \prod_{i=1}^{n}g_0(y_i) m(dy_i)
+\]
+Differentiate with respect to $\eta$ giving
+\[
+n\dot{\psi}(\eta)e^{n\psi(\eta)}  = \int\cdots \int_{\mathcal{Y}^n} n\bar{y} \cdot e^{n(\eta \bar{y})} \prod_{i=1}^{n}g_0(y_i) m(dy_i)
+\]
+Observe that $n$ can be cancel out from both sides, which results in the same form as with one sample, i.e.
+\[
+E_{\eta}[\bar{y}] = \mu_{\eta} = \dot{\psi}(\eta) = \int\cdots \int_{\mathcal{Y}^n} \bar{y} \cdot e^{n(\eta \bar{y}-\psi(\eta))} \prod_{i=1}^{n}g_0(y_i) m(dy_i)
+\]
+Now to find the standard deviation we need the variance, for that we do again a second differentiation with respect to $\eta$,
+\[
+(\ddot{\psi}(\eta) + n\dot{\psi}(\eta)^2)e^{n\psi(\eta)} = \int\cdots \int_{\mathcal{Y}^n} n\bar{y}^2 \cdot e^{n(\eta \bar{y})} \prod_{i=1}^{n}g_0(y_i) m(dy_i)
+\]
+now by dividing both sides by $ne^{n\psi}$ we obtained:
+\[
+E_{\eta}[\bar{y}^2]  = \frac{\ddot{\psi}(\eta)}{n} + \dot{\psi}(\eta)^2  = \int \cdots \int_{\mathcal{Y}^n} \bar{y}^2e^{n(\eta\bar{y}-\psi(\eta))}  \prod_{i=1}^{n}g_0(y_i) m(dy_i). 
+\]
+Since $\operatorname{Var}(\bar{y}) = E_\eta[\bar{y}^2] - \bigl(E_\eta[\bar{y}]\bigr)^2$, then
+\[
+Var_{\eta}(\bar{y}) = \frac{\ddot{\psi}(\eta)}{n} + \dot{\psi}(\eta)^2 - \dot{\psi}(\eta)^2 = \frac{\ddot{\psi}(\eta)}{n} = \frac{V}{n}
+\]
+and therefore
+\[
+\operatorname{sd}_\eta(\bar{y}) = \sqrt{\frac{V}{n}} .
+\]
+The kurtosis and the skewness should follow as we have done the standard deviation and the expected value.
+
+\end{proof}
+
+\begin{quote}
+    If using the multiple variables is frustrating, an alternative notation that simplifies the content is the following:
+    \[
+    \exp\{n\psi(\eta)\} = \int\cdots \int_{\mathcal{Y}^n}e^{n(\eta \bar{y})} \prod_{i=1}^{n}g_0(y_i) m(dy_i) := \int_{\mathcal{Y}^n} e^{n\eta\bar{y}}\; m^n(d\bm{y}).
+    \]
+    Additionally, there is an alternative more elegant approach in solving Homework 1.7, the following alternative proof illustrates that.
+\end{quote}
+
+\begin{proof}[Alternative Proof to Homework 1.7]
+From Homework 1.2, with $c = n$, we have that
+\[
+e^{n(\eta\bar{y}-\psi(\eta))}\prod g_0(y_i) = e^{\tilde{\eta}\bar{y}-\tilde{\psi}(\tilde{\eta})}\prod g_0(y_i), \qquad \quad \tilde{\eta}= n\eta, \quad \tilde{\psi}(\tilde{\eta})= n\psi(\tilde{\eta}/n)
+\]
+Which is also an exponential family with $\tilde{\eta}$ as its natural parameter, $\bar{y}$ its sufficient statistics, and $\tilde{\psi}$ its normalizer. Essentially, we have made our joint probability distribution into a single sample exponential distribution. Since  we know that for a single sample expoenential distribution the $k$--th cumulant of $\bar{y}$ is $\tilde{\psi}^{(k)}(\tilde{\eta})$ the k--th derivative with respect to $\tilde{\eta}$. Then differentiating $n\psi(\tilde{\eta}/n)$ with the chain rule, each derivative brings down a factor of $1/n$:
+\[
+\tilde{\psi}^{(k)}(\tilde{\eta}) = \frac{n}{n^k}\psi^{(k)}(\eta) = \frac{\psi^{(k)}(\eta)}{n^{k-1}}
+\]
+Observe that for $k=1,2$ one results with $\mu$ and $V/n$. Now for the Kurtosis and Skewness, we can apply the identities as we had with one--observation exponential family, but with $\tilde{\psi}$ which gives
+\[
+\text{skewness}(\bar{y})= \frac{\dddot{\tilde{\psi}}}{\ddot{\tilde{\psi}}^{3/2}} , \quad \quad \text{ kurtosis}(\bar{y}) = \frac{\ddddot{\tilde{\psi}}}{\ddot{\tilde{\psi}}^{2}} 
+\]
+We know use the diffentation that was mentioned before, and we obtained by the chain rule,
+\[
+\tilde\psi^{(k)}(\tilde\eta)=\frac{\psi^{(k)}(\eta)}{n^{k-1}},\qquad\text{so}\qquad
+\ddot{\tilde\psi}=\frac{\ddot\psi}{n},\quad
+\dddot{\tilde\psi}=\frac{\dddot\psi}{n^{2}},\quad
+\ddddot{\tilde\psi}=\frac{\ddddot\psi}{n^{3}} .
+\]
+Applying the one-observation definitions to this family,
+\[
+\text{skew}(\bar{y})
+=\frac{\dddot{\tilde\psi}}{\ddot{\tilde\psi}^{\,3/2}}
+=\frac{\dddot\psi/n^{2}}{\ddot\psi^{3/2}/n^{3/2}}
+=\frac{\dddot\psi}{\ddot\psi^{3/2}}\cdot\frac{1}{\sqrt{n}}
+=\frac{\gamma}{\sqrt{n}},
+\]
+\[
+\text{kurt}(\bar{y})
+=\frac{\ddddot{\tilde\psi}}{\ddot{\tilde\psi}^{\,2}}
+=\frac{\ddddot\psi/n^{3}}{\ddot\psi^{2}/n^{2}}
+=\frac{\ddddot\psi}{\ddot\psi^{2}}\cdot\frac{1}{n}
+=\frac{\delta}{n}.
+\]
+Together with $E_\eta[\bar{y}]=\mu$ and $\operatorname{sd}_\eta(\bar{y})=\sqrt{V/n}$, this gives
+\[
+\bar{y}\sim\Bigl[\mu,\ \sqrt{V/n},\ \gamma/\sqrt{n},\ \delta/n\Bigr]
+\]
+\end{proof}
+
+\end{assignment}

@@ -1,0 +1,74 @@
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={Definitions in Exponential Family},
+  duedate={\today},
+  toc=true,
+  toctitle={Definitions},
+  exlist=false,
+  label= asg:def
+]
+
+% \begin{mdef}[GT][def:1]{name of def}
+
+% \end{mdef}
+
+\begin{mdef}[CH1][def:1]{One parameter exponential family}
+An exponential family is a set of probabilities densities $\mathcal{G}$, whereby "densities" include both continuous and discrete. A \textit{one-parameter exponential family} has densities $g_{\eta}(y)$ of the form
+\[
+\mathcal{G} = \{g_{\eta}(y) = e^{\eta y-\psi(\eta)}g_0(y)m(dy), \eta \in A, y \in \mathcal{Y}\}
+\]
+Where $A$ and $\mathcal{Y}$ are subsets of the real line $\mathcal{R}^1$. More specifically we have
+\begin{itemize}
+    \item $\eta$ is the natural or canonical parameter.
+    \item $y$ is the sufficient or natural statistics.
+    \item $A$ is the natural parameter space that consists of all $\eta$ for which the following integral is finite:
+    \[
+    A = \{ \eta \ : \ \int_{\mathcal{Y}} e^{\eta y} g_0(y)m(dy)< \infty\}
+    \]
+    \item $\mathcal{Y}$ is the sample space, where the observed data $y$ belongs to.
+    \item The densities in $\mathcal{G}$ are defined with respect to some carrying measure $m(dy)$, where we denote $g_0(y)$ the carrying density.
+    \item $\psi(\eta)$ is the normalizing function or cumulant generating function; it scales the densities $g_{\eta}(y)$ to integrate to 1 over sample space $\mathcal{Y}$, i.e.
+    \[
+    \int_{\mathcal{Y}} g_{\eta}(y)m(dy) = \int_{\mathcal{Y}}e^{\eta y}g_{0}(y)m(dy)/e^{\psi(\eta)} = 1
+    \]
+\end{itemize}
+\end{mdef}
+
+\begin{mdef}[CH1][def:2]{Cumulant Generating function}
+$\psi(\eta)$ is the cumulant generating function (CGF) for $g_0$ and $\psi(\eta)-\psi(\eta_0)$ is the CGF, for $g_{q_0}(y)$ that is
+\[
+e^{\psi(\eta)-\psi(\eta_0)} = \int_{\mathcal{Y}} e^{(\eta-\eta_0)y} g_{\eta_0}(y) m(dy)
+\]
+\end{mdef}
+
+
+\begin{mdef}[CH1][def:3]{One-parameter exponential family over a sample}
+Suppose that $y_1,\ldots , y_n$ is an independent and identically distributed (i.i.d) sample from an exponential family $\mathcal{G}$, in other words: 
+\[
+y_1, \ldots, y_n \underset{\text{idd}}{\sim} g_{\eta}(\cdot) 
+\]
+for an unknown value of the parameter $\eta \in A$. The density of $\bm{y}=(y_1,\ldots, y_n)$ is 
+\begin{proofarray}
+\prod_{i=1}^n g_{\eta}(y_i) & = & e^{\sum_i^n (\eta y_i-\psi)}  
+\prod_{i=1}^n g_0(y_i) & \\
+& = & e^{n(\eta\Bar{y}-\psi)} \prod_{i=1}^n g_0(y_i) & \\
+\end{proofarray}
+
+where $\Bar{y} = \sum_{i=1}^n y_i/n$. Letting $g_{\eta}^{(n)}(\bm{y})$ indicates the density of $\bm{y}$ with respect to $\prod_{i=1}^n m(dy_i)$,
+\[
+g_{\eta}^{(n)}(\bm{y}) = e^{n(\eta\Bar{y} -\psi(\eta))}\prod_{i=1}^n g_0(y_i)
+\]
+This is the exponential family over $\bm{y}$, with 
+\begin{itemize}
+    \item The natural parameter $\eta^{(n)} = n\eta$  (so $\eta = \eta^{(n)}/n$)
+    \item Sufficient Statistics $\Bar{y}=\sum_{i}^n y_i/n$ (i.e ($\Bar{\mu} = E_{\eta(n)}\{\Bar{y}\} = \mu$
+    \item Normalizing function $\psi^{(n)}(\eta^{(n)})=n\psi(\eta^{n}/n)$
+    \item Carrier density $\prod_{i=1}^n g_0(y_i)$ (with respect to $\prod m(dy_i)$).
+\end{itemize}
+We often only write the parameter space as $\eta$ rather than $\eta^{(n)}$.
+\end{mdef}
+
+
+
+\end{assignment}

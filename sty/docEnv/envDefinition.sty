@@ -1,0 +1,114 @@
+% ==================================================================
+% small bug
+% ==================================================================
+% Currently on the \autoref{def:1} seems to compiled correctly the 
+% the label or section from the document.
+
+\ProvidesPackage{sty/docEnv/envDefinition}
+
+% ==================================================================
+% HOW TO USE
+% ==================================================================
+%   \begin{mdef}[<tag>][<label>]{<Title>}
+%     ... definition text ...
+%   \end{mdef}
+%
+%   <tag>    optional, short note shown in parentheses, e.g. a chapter: CH1
+%            It is also put in front of the number in references: CH1.1
+%   <label>  optional, for references; if omitted it is def:<number>
+%   <Title>  required, the name of the concept
+%
+% Examples
+%   \begin{mdef}[CH1][def:expfam]{One parameter exponential family}
+%     A family of densities of the form ...
+%   \end{mdef}
+%   -> Definition 1 (CH1): One parameter exponential family
+%
+%   \begin{mdef}{Cumulant generating function}          % no tag, no label
+%   -> Definition 2: Cumulant generating function        (label is def:2)
+%
+%   \begin{mdef}[][def:cgf]{Cumulant generating function} % label, no tag
+%
+%   From another source: put the citation in the title
+%   \begin{mdef}[CH1][def:suff]{Sufficient statistic, \cite[Def.~1.2]{Efron2022}}
+%
+% ==================================================================
+% HOW TO REFERENCE   (compile twice so the numbers appear)
+% ==================================================================
+%   Definition 1 has tag CH1, so its references show CH1.1:
+%   \ref{def:expfam}       -> CH1.1
+%   \cref{def:expfam}      -> definition CH1.1
+%   \Cref{def:expfam}      -> Definition CH1.1        (start of a sentence)
+%   \autoref{def:expfam}   -> Definition CH1.1
+%   \nameref{def:expfam}   -> One parameter exponential family
+%   A definition WITHOUT a tag is referenced by its number only:
+%   \cref{def:cgf}         -> definition 2
+%   \cref{def:expfam,def:cgf} -> definitions CH1.1 and 2
+%   All of these are clickable links to the definition.
+%
+%   Note: when there is no <label>, the automatic label still uses the
+%   plain number: def:1, def:2, ... (not def:CH1.1).
+%
+% Numbering is automatic (1, 2, 3, ...) and continues through the whole
+% document; it does not restart per assignment.
+% ==================================================================
+
+
+% Counter for definitions (global, not per-section)
+\newtheorem{defn}{Definition}
+
+% Names used by \cref / \Cref (cleveref) and \autoref (hyperref)
+\@ifpackageloaded{cleveref}{%
+  \crefname{defn}{definition}{definitions}%
+  \Crefname{defn}{Definition}{Definitions}%
+}{}
+\providecommand{\defnautorefname}{Definition}
+
+% helper: prints the optional name in parentheses if provided
+\newcommand{\mdef@printname}[1]{%
+  \ifdefstrequal{#1}{}{}{ (\textit{#1})}%
+}
+
+% Stores a name/title for \nameref with any \footnote / \footnotemark removed:
+% the heading keeps its footnote, the stored copy (used by \nameref and
+% written to the .aux file) does not. Without this, a \footnote in a name
+% stops the compile with "Use of \\smash doesn't match its definition", and
+% with \protect\footnote every \nameref would print a duplicate footnote.
+% Works with or without \protect in front of \footnote.
+\ExplSyntaxOn
+\providecommand{\mstore@labelname}[1]{
+  \group_begin:
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_remove_all:Nn \l_tmpa_tl { \protect } % typed \protect's are not needed here
+    \def\footnote##1{} % plain macros: expand to nothing inside the copy
+    \def\footnotemark{}
+    \protected@xdef\mstore@tmp{\l_tmpa_tl}
+  \group_end:
+  \let\@currentlabelname\mstore@tmp
+}
+\ExplSyntaxOff
+
+
+% User environment (can't be called "def", so use "mdef" or similar)
+% Optional argument = custom label. If omitted, auto-label as def:<number>.
+% Environment: \begin{mdef}[refname][label]{Title} ... \end{mdef}
+\NewDocumentEnvironment{mdef}{O{} o m}
+  {%
+    \refstepcounter{defn}%
+    \mstore@labelname{#3}% title, for \nameref (footnotes removed)
+    % with a tag, references show <tag>.<number>, e.g. CH1.1
+    \ifstrempty{#1}{}{%
+      \protected@edef\@currentlabel{#1.\thedefn}% for \ref, \autoref
+      \@ifundefined{cref@currentlabel}{}%
+        {\protected@edef\cref@currentlabel{[defn][\arabic{defn}][]#1.\thedefn}}% for \cref
+    }%
+    % Label handling
+    \IfNoValueTF{#2}{\label{def:\thedefn}}{\label{#2}}%
+    % Header line
+    \par\noindent
+    \textbf{Definition \thedefn}%
+    \ifstrempty{#1}{}{ (\textit{#1})}%
+    \textbf{: #3}%
+    \par\noindent
+  }
+  {\par}

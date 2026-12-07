@@ -1,0 +1,101 @@
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={Homework 1.8 },
+  duedate={December 3, 2026},
+  toc=true,
+  exlist = false,
+  label= asg:hw8
+]
+
+
+\subsection[1.8]{Homework 1.8}{
+Let $y_1,\ldots, y_n \overset{\text{i.i.d}}{\sim} Poi(\mu)$, describe the distribution of $\Bar{y}$ and $S = \sum_{i=1}^n y_i$, and say what are the exponential family quantities $(\eta, y, \psi, g_0, m, \mu, V)$ in both $\bar{y}$ and $S$ (read note 4)
+}
+\begin{proof}[Solution for $S$]
+Recall $S = \sum_{i=1}^n y_i$.\\
+
+\noindent\textbf{First find the PMF for $S$}: which is obtained directly by the independence of the random variables and algebraic manipulation, giving us the PMF($S$):
+\[
+\prod_{i=1}^n \frac{e^{-\mu}\mu^{y_i}}{y_i!} = e^{\sum_{i}^n -\mu}\cdot \mu^{\sum_{i}^ny_i}  \prod_{i=1}^n\frac{1}{y_i!} = e^{-n\mu} \cdot e^{S\log(\mu)}\prod_{i=1}^n\frac{1}{y_i!} = e^{S\log(\mu) - n\mu}\prod_{i=1}^n\frac{1}{y_i!}
+\]
+\noindent\textbf{Second determine the distribution for $S$:} this will provide us whether $S$ belongs to a distribution in the exponential family. To determine the distribution for $S$, apply the Moment Generating Function on PMF($S$):\\
+
+Recall the Moment Generating Function (MGF) of a random variable $X$ is
+\[
+M_X(t) = E[e^{tX}] \qquad \quad \text{ for any  } t\in \mathbb{R} \text{ s.t } E[e^{tX}] < \infty
+\]
+Let $Y \sim Poi(\mu)$, then to find thee $M_Y(t)$ we had computed
+\[
+M_Y(t) = \sum_{y=0}^{\infty} e^{ty}\frac{e^{-\mu}\mu^y}{y!} = e^{-\mu}\sum_{y=0}^{\infty} \frac{e^{ty}\mu^y}{y!} = e^{-\mu}e^{\mu e^t} = e^{\mu(e^t-1)}.
+\]
+Where the series converges using the exponential series $\sum x^y/y! = e^x$ with $x =  \mu e^t$. Thus $M_Y(t)$ is finite for every $t \in \mathbb{R}$.\\
+
+Remember the following two theorems about MGF: (1). If $Y_1,\ldots, Y_n$ are independent then $M_{\sum Y_i}(t) = \prod_{i=1}^n M_{Y_i}(t)$; and (2). If two random variables have MGF that are finite and equal on an open interval around $t=0$, then they have the same distribution. Since we have that $y_1,\ldots, y_n\overset{\text{i.i.d}}{\sim}Poi(\mu)$, using the MGF we for $M_Y(t)$ and since these have independent random variables, by (1) we have
+\[
+\prod_{i=1}^n M_{Y_i}(t) = \prod_{i=1}^n e^{\mu(e^t-1)} = e^{n\mu(e^t-1)} = M_{\sum_i Y_i}(t) = M_S(t)
+\]
+So we have that the MGF of $Poi(n\mu)$ is finite for all $t$, so by (2), we have that $S \sim Poi(n\mu)$. 
+
+
+\noindent\textbf{Third identify the components for the PMF($S$) in the exponential form:}
+
+Since we showed that $S = \sum_{i=1}^n y_i \sim Poi(n\mu)$, with respect to counting measure $m$ on $\mathcal{Y}_S=\mathbb{N}_0$.
+
+\[
+f_\eta(s)=\frac{e^{-n\mu}(n\mu)^s}{s!}=\exp\{\eta s-\psi(\eta)\}\,g_0(s),
+\qquad s\in\mathbb{N}_0 ,
+\]
+with
+\begin{itemize}
+    \item Natural parameter $\eta = \log(n\mu)$;
+    \item Sufficient statistic $s$ (the observed values of $S$); 
+    \item The normalizing function $\psi(\eta)=e^{\eta}$\footnote{In detail the normalizing function is obtained using the PMF: \[
+    \sum_{s\in \mathcal{Y}}e^{\eta s-\psi(\eta)}g_0(s)=1 \iff \psi(\eta) = log(\sum_{s\in \mathcal{S}} e^{\eta s}g_0(s)) 
+    \]
+    Since $g_0(s) = 1/s!$, wee substitute back to the equation, and obtained, 
+    \[
+    \psi(\eta) = \log\left(\sum_{s=0}^{\infty}\frac{(e^{\eta})^s}{s!}\right) = \log\left(e^{e^{\eta}}\right)=e^{\eta}
+    \]
+    }
+    \item carrier density $g_0(s) = 1/s!$;
+    \item carrier measure $m$: counting measure on $\mathbb{N}_0$.
+\end{itemize}
+
+\noindent\textbf{For the expectation:} since we have that $\psi = e^{\log(n\mu)} = n\mu$ and so $\mu_{S}= \dot{\psi}(\eta) = e^{\eta} = n\mu$.
+
+\noindent\textbf{For the variance:} $V_S=\ddot\psi(\eta)=e^{\eta}=n\mu$.
+
+\end{proof}
+
+\newpage
+
+\begin{proof}[Solution for $\bar{y}$]
+\textbf{First find the PMF for $\bar{y}$}, which follows directly from the PMF($S$), since we have that $\frac{n}{n}\cdot S = n\bar{y}$ giving us the PMF($\bar{y}$):
+\[
+ e^{n\bar{y}\log(\mu) - n\mu}\prod_{i=1}^n\frac{1}{y_i!} =  e^{n(\bar{y}\log(\mu) - \mu)}\prod_{i=1}^n\frac{1}{y_i!} 
+\]
+Unlike $S$, $\bar{y}$ does not belong to a Poisson distribution since its support is not necessarily positive integers. However, we can apply Homework 1.2, with $c=n$ which following the procedure gives
+\[
+P(\bar{y}=v) = P(S=nv)
+\]
+So we know that it can belong to exponential family, in particular we have the counting measure $m$ on $\bar{\mathcal{Y}}= \mathcal{Y}/n $, with an exponential form of
+\[
+\bar{g}_{\bar{\eta}}(\bar{y}) = \exp\{\bar{\eta}\bar{y}-\bar{\psi}(\bar{\eta})\}g_0(n\bar{y})
+\]
+with
+\begin{itemize}
+    \item natural parameter $\bar{\eta} = n\eta = n\log(n\mu)$;
+    \item sufficient statistics $\bar{y} = S/n = \sum_{i=1}^ny_i/n$;
+    \item normalizing function $\bar\psi(\bar\eta)=\psi(\bar\eta/n)=e^{\bar\eta/n}\;(=n\mu)$;
+    \item carrier density  $\bar{g}_0(\bar{y}) = g_0(n\bar{y}) = 1/(n\bar{y})!$;
+    \item carrier measure $m$: counting measure on $\mathcal{Y}/n = \mathbb{N}_0/n$.
+    \item expectation $\dfrac{d\bar\psi}{d\bar\eta}=\dfrac{1}{n}e^{\bar\eta/n}=\dfrac{n\mu}{n}=\mu$;
+    \item variance $\dfrac{d^2\bar\psi}{d\bar\eta^2}=\dfrac{1}{n^2}e^{\bar\eta/n}=\dfrac{n\mu}{n^2}=\dfrac{\mu}{n}$.
+\end{itemize}
+
+
+\end{proof}
+
+
+\end{assignment}

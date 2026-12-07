@@ -1,0 +1,121 @@
+\ProvidesPackage{sty/docEnv/envLemma}
+
+% ==================================================================
+% HOW TO USE
+% ==================================================================
+%   \begin{mlemma}[<number>][<name>][<label>]
+%     ... statement ...
+%   \end{mlemma}
+%
+%   All three options are optional and go in this order. To skip one,
+%   leave it empty: [] .
+%   <number>  empty or omitted -> automatic (1, 2, 3, ...)
+%             given            -> printed as is, e.g. A.3 or CH1.2
+%                                 (does not advance the automatic count)
+%   <name>    shown in parentheses after the number; may contain a citation
+%   <label>   for references; if omitted it is lem:<number> (lem:1, lem:A.3)
+%
+% Examples
+%   \begin{mlemma}                             -> Lemma 1.
+%   \begin{mlemma}[][Borel--Cantelli][lem:bc]  -> Lemma 2 (Borel–Cantelli).
+%   \begin{mlemma}[A.3][Zorn][lem:zorn]        -> Lemma A.3 (Zorn).
+%   \begin{mlemma}[CH1.2]                      -> Lemma CH1.2.  (label lem:CH1.2)
+%
+%   From another source: put the citation in the name
+%   \begin{mlemma}[][Borel--Cantelli, \cite[Lem.~2.5.10]{LehmannCasella1998}][lem:bc]
+%   -> Lemma 2 (Borel–Cantelli, Lehmann and Casella 1998, Lem. 2.5.10).
+%
+% ==================================================================
+% HOW TO REFERENCE   (compile twice so the numbers appear)
+% ==================================================================
+%   \ref{lem:bc}            -> 2
+%   \cref{lem:bc}           -> lemma 2
+%   \Cref{lem:bc}           -> Lemma 2                          (start of a sentence)
+%   \autoref{lem:bc}        -> Lemma 2
+%   \nameref{lem:bc}        -> Borel–Cantelli                   (the <name>)
+%   \cref{lem:zorn}         -> lemma A.3                        (manual numbers work too)
+%   \cref{lem:1,lem:bc}     -> lemmas 1 and 2
+%   \cref{lem:bc,lem:zorn}  -> lemma 2 and lemma A.3
+%   All of these are clickable links to the lemma.
+%
+% Numbering is automatic and continues through the whole document;
+% it does not restart per assignment.
+% Same options and references as mtheorem (see envTheorem.sty).
+% ==================================================================
+
+\newtheorem{lem}{Lemma}
+
+% Names used by \cref / \Cref (cleveref) and \autoref (hyperref)
+\@ifpackageloaded{cleveref}{%
+  \crefname{lem}{lemma}{lemmas}%
+  \Crefname{lem}{Lemma}{Lemmas}%
+  \crefname{mlemma@manual}{lemma}{lemmas}%
+  \Crefname{mlemma@manual}{Lemma}{Lemmas}%
+}{}
+\providecommand{\lemautorefname}{Lemma}
+\providecommand{\mlemma@manualautorefname}{Lemma}
+
+\newcommand{\mlemma@printname}[1]{%
+  \if\relax\detokenize{#1}\relax
+  \else\ (\textit{#1})%
+  \fi
+}
+
+
+% automatic numbering
+\newcommand{\mlemma@auto}{%
+  \refstepcounter{lem}%
+  \edef\mlemma@number{\thelem}%
+}
+% manual numbering, e.g. A.3
+\newcounter{mlemma@manual}% own counter: gives manual numbers a proper link
+                           % anchor and \autoref/\cref name
+\newcommand{\mlemma@manual}[1]{%
+  \def\mlemma@number{#1}%
+  \addtocounter{mlemma@manual}{1}% step by 2: \cref never folds manual numbers into a range
+  \refstepcounter{mlemma@manual}%
+  \protected@edef\@currentlabel{#1}% so \ref prints "A.3"
+  \@ifundefined{cref@currentlabel}{}%
+    {\protected@edef\cref@currentlabel{[mlemma@manual][\arabic{mlemma@manual}][]#1}}% \cref prints "A.3"
+}
+
+% Stores a name/title for \nameref with any \footnote / \footnotemark removed:
+% the heading keeps its footnote, the stored copy (used by \nameref and
+% written to the .aux file) does not. Without this, a \footnote in a name
+% stops the compile with "Use of \\smash doesn't match its definition", and
+% with \protect\footnote every \nameref would print a duplicate footnote.
+% Works with or without \protect in front of \footnote.
+\ExplSyntaxOn
+\providecommand{\mstore@labelname}[1]{
+  \group_begin:
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_remove_all:Nn \l_tmpa_tl { \protect } % typed \protect's are not needed here
+    \def\footnote##1{} % plain macros: expand to nothing inside the copy
+    \def\footnotemark{}
+    \protected@xdef\mstore@tmp{\l_tmpa_tl}
+  \group_end:
+  \let\@currentlabelname\mstore@tmp
+}
+\ExplSyntaxOff
+
+
+% [number][name][label] -- all optional; an empty [] number means automatic
+\NewDocumentEnvironment{mlemma}{o o o}
+{%
+  \par\noindent
+  \IfNoValueTF{#1}
+    {\mlemma@auto}
+    {\IfBlankTF{#1}{\mlemma@auto}{\mlemma@manual{#1}}}%
+  \IfValueTF{#2}{\mstore@labelname{#2}}{\def\@currentlabelname{}}% for \nameref
+  \IfNoValueTF{#3}
+    {\label{lem:\mlemma@number}}
+    {\label{#3}}%
+  \textbf{Lemma \mlemma@number\IfValueT{#2}{\mlemma@printname{#2}}.}\par\noindent
+}
+{\par}
+
+
+% \begin{mlemma}[A.3][Important][lem:key]
+% \end{mlemma}
+
+

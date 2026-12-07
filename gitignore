@@ -1,0 +1,37 @@
+# ==================================================================
+# .gitignore for the LaTeX binder
+# Patterns without a "/" apply in EVERY folder (main, courses, chapters,
+# homeworks), because each level can be compiled on its own.
+# ==================================================================
+
+# ---- LaTeX build files ----
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.nav
+*.snm
+*.vrb
+
+# ---- biblatex / biber ----
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+
+# ---- compiled PDFs (rebuild them from the .tex) ----
+*.pdf
+# ...but KEEP the PDFs that are inputs, e.g. figures
+!**/figures/*.pdf
+
+# ---- editors / OS ----
+*.bak
+*~
+.DS_Store
+.vscode/

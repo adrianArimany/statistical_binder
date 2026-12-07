@@ -1,0 +1,124 @@
+\documentclass{setassignment}
+\input{warning} %here are the warning removed that the compiler calls.
+%\usepackage{showframe} %for debugging purposes.
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+\usepackage{sty/binderTools}
+
+\usepackage[
+  backend=biber,
+  style=authoryear,
+  citestyle=authoryear
+]{biblatex}
+
+\usepackage{siunitx}
+\sisetup{
+  table-format = 1.4,
+  exponent-product = \times,
+  output-exponent-marker = \mathrm{e}
+}
+
+% ---------------------------------
+% Code listings (display only, nothing is executed)
+% ---------------------------------
+% Usage inside any assignment:
+%   \begin{lstlisting}[language=Python, caption={My script}]
+%   ...code...
+%   \end{lstlisting}
+% or, from a separate file:
+%   \lstinputlisting[language=R]{assignments/Homework1/code/script.R}
+% Languages built in: Python, R, Matlab, C, C++, Java, Octave, bash, SQL, ...
+% (Julia is not built in; use language={} or define it with \lstdefinelanguage.)
+
+% Line numbers are shown but skipped when copying code from the PDF
+% (accsupp gives each number an empty "ActualText").
+\usepackage{accsupp}
+\newcommand{\lstNoCopy}[1]{\BeginAccSupp{method=escape,ActualText={}}#1\EndAccSupp{}}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{red!60!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray}\lstNoCopy,
+  frame=single,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  % listings does not understand UTF-8, so map accented letters explicitly
+  extendedchars=true,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+    {¿}{{?`}}1 {¡}{{!`}}1
+}
+\renewcommand{\lstlistingname}{Code}
+
+\addbibresource{\subfix{reference.bib}} % works you read
+
+% works you only know secondhand (see sty/citeTools.sty)
+\newcommand{\SecondaryBibFile}{\subfix{secondary.bib}}
+\addbibresource{\SecondaryBibFile}
+\usepackage{sty/citeTools}      % \citeas / \textciteas and \printbibliographysplit
+
+% \printbibliography is a no-op when nothing has been cited.
+% \AtEveryCite sets the flag on the first citation; the redefined
+% \printbibliography only fires when that flag is true.
+\newif\ifcitationused
+\AtEveryCite{\global\citationusedtrue}
+\let\origprintbibliography\printbibliography
+\renewcommand{\printbibliography}[1][]{%
+  \ifcitationused\origprintbibliography[#1]\fi%
+}
+
+\ExercisesAsSubsections %Treats subsections as the exercise for easier hyperlink 
+\EquationsByExercise  %Connects directly equations to a said exercise that corresponds to.
+\AssignmentsAsSections %Treats the title as a section so that each assigment falls under it.
+%
+\begin{document}
+
+%The table of contents gives a direct link to each assigment that is compiled
+\tableofcontents
+
+% ---------- INCLUDED Global Appendix (axioms, definitions, propositions, theorems)----------
+%\include{0_prepartions/axioms}
+\include{0_preparations/definition}
+\include{0_preparations/propositions}
+\include{0_preparations/theorem}
+%\include{0_prepartions/properties}
+\include{0_preparations/notes}
+\newpage
+
+% ---------- INCLUDED ASSIGNMENTS (use your own order)----------
+
+% ---------- Sub-binders: one per course ----------
+% Each one also compiles on its own (open it and compile it directly).
+\subfile{00_course/exponentialfamilies/binder}
+
+\IfMainTF{\clearpage}{}  % (always true here) a page break between courses
+
+%\subfile{00_course/tropicalgeometry/binder}
+
+
+
+
+
+
+
+
+% References + "Cited indirectly" (see sty/citeTools.sty).
+% Use plain \printbibliography instead for a single list.
+\printbibliographysplit
+
+
+\end{document}

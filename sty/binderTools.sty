@@ -1,0 +1,131 @@
+% sty/binderTools.sty
+\ProvidesPackage{sty/binderTools}
+%
+% ==================================================================
+% BINDERS INSIDE BINDERS (nested documents with the subfiles package)
+% ==================================================================
+% Layout used in this project:
+%
+%   main.tex                       the whole binder
+%   Statistics/binder.tex          a sub-binder (one course)
+%   Statistics/Homework1/*.tex     the assignments of that course
+%   QuantumFinance/binder.tex      another sub-binder
+%   ...
+%
+% EVERY level compiles on its own and uses the preamble of main.tex:
+%   main.tex               -> everything
+%   Statistics/binder.tex  -> only Statistics
+%   Statistics/Homework1/assigment3.tex -> only that homework
+%
+% ------------------------------------------------------------------
+% 1) A file inside the binder starts and ends like this
+%    (the path in [...] goes from THIS file to main.tex):
+%
+%      \documentclass[../../main.tex]{subfiles}   % 2 folders deep
+%      \begin{document}
+%        ... content ...
+%      \BinderBibliography                        % see 3)
+%      \end{document}
+%
+% 2) A sub-binder pulls in its files with \subfile (path relative to it):
+%      \subfile{Homework1/assigment2}
+%    and main.tex pulls in sub-binders the same way:
+%      \subfile{Statistics/binder}
+%    (\include cannot be nested; \subfile can, to any depth.)
+%
+% 3) \BinderBibliography  prints the bibliography only if this file is
+%    the one being compiled (the outermost document). Put it at the end
+%    of every sub-binder and every assignment file; when they are part of
+%    a bigger binder it does nothing, so the bibliography appears ONCE,
+%    at the end of whatever you compiled.
+%    \IfBinderTop{<code>} does the same for any code, e.g. a table of
+%    contents only when the sub-binder is compiled alone:
+%      \IfBinderTop{\tableofcontents}
+%
+% 3b) Two if-else tests (put them anywhere in a subfile):
+%    \IfBinderTopTF{<this file compiled>}{<this file inside a bigger binder>}
+%    \IfInBinderTF{<this file inside a bigger binder>}{<this file compiled>}
+%    \IfMainTF{<compiling main.tex>}{<compiling a sub-binder or homework>}
+%    \IfBinderTF{<compiling a binder.tex>}{<anything else>}
+%    \IfSubBinderTF{<compiling a subbinder.tex>}{<anything else>}
+%    e.g. a new page before a homework only when it is part of a binder:
+%      \IfBinderTopTF{}{\newpage}
+%
+% 4) Files (figures, code listings) referenced from a subfile:
+%    write the path relative to THAT file and wrap it in \subfix:
+%      \includegraphics{\subfix{figures/plot.pdf}}
+%    It then works both standalone and inside the big binder.
+%
+% Notes
+%  * References (\cref, \eqref, ...) to things in OTHER sub-binders only
+%    resolve when you compile main.tex; compiled alone they show ??.
+%  * Bibliography: compile the file, run biber on it, compile twice more
+%    (biber <name of the file you compiled, without .tex>).
+% ==================================================================
+
+\RequirePackage{subfiles}
+
+% nesting depth: 0 = the document being compiled, 1 = a file pulled in
+% with \subfile, 2 = a file pulled in by that one, ...
+\newcount\binder@depth
+\binder@depth=0
+\let\binder@origsubfile\subfile
+\renewcommand{\subfile}[1]{%
+  \global\advance\binder@depth by 1\relax
+  \binder@origsubfile{#1}%
+  \global\advance\binder@depth by -1\relax
+}
+
+\newcommand{\IfBinderTop}[1]{\ifnum\binder@depth=0 #1\fi}
+
+% \IfBinderTopTF{<A>}{<B>}
+%   A: this file is the document being compiled
+%   B: this file was pulled into a bigger binder with \subfile
+%   e.g.  \IfBinderTopTF{}{\newpage}   -> new page only when inside a binder
+\newcommand{\IfBinderTopTF}[2]{\ifnum\binder@depth=0 #1\else #2\fi}
+
+% \IfInBinderTF{<A>}{<B>}   (same test as \IfBinderTopTF, arguments swapped)
+%   A: this file was pulled into a bigger binder (a course, or main.tex)
+%   B: this file is the one being compiled (on its own)
+%   e.g.  \IfInBinderTF{\newpage}{}    -> new page only when inside a binder
+\newcommand{\IfInBinderTF}[2]{\ifnum\binder@depth=0 #2\else #1\fi}
+
+% \IfMainTF{<A>}{<B>}
+%   A: the document being compiled is main.tex (the whole binder)
+%   B: the document being compiled is a sub-binder or a single homework
+%   (it looks at WHAT you compiled, not at where this file sits)
+%   e.g.  \IfMainTF{}{\newpage}        -> new page except when compiling main.tex
+\newcommand{\IfMainTF}[2]{\ifSubfilesClassLoaded{#2}{#1}}
+
+% ------------------------------------------------------------------
+% Which KIND of file are you compiling? (by file name)
+%   \IfBinderTF{<A>}{<B>}     A: you compiled a  binder.tex     (a course)
+%   \IfSubBinderTF{<A>}{<B>}  A: you compiled a  subbinder.tex  (a chapter)
+%   B: you compiled anything else (main.tex, the other kind, a homework)
+% Like \IfMainTF, they look at WHAT you pressed compile on, not at where
+% this file sits. Examples:
+%   \IfSubBinderTF{}{\newpage}  -> new page except when compiling a chapter
+%   \IfBinderTF{\newpage}{}     -> new page only when compiling a course
+% If you name these files differently, change the names here or in main.tex:
+%   \renewcommand{\BinderFileName}{binder}
+%   \renewcommand{\SubBinderFileName}{subbinder}
+% ------------------------------------------------------------------
+\newcommand{\BinderFileName}{binder}
+\newcommand{\SubBinderFileName}{subbinder}
+\ExplSyntaxOn
+\NewDocumentCommand{\IfCompilingTF}{m m m}
+  { \str_if_eq:eeTF { \jobname } { #1 } {#2} {#3} }
+\ExplSyntaxOff
+\newcommand{\IfBinderTF}[2]{\IfCompilingTF{\BinderFileName}{#1}{#2}}
+\newcommand{\IfSubBinderTF}[2]{\IfCompilingTF{\SubBinderFileName}{#1}{#2}}
+
+% uses \printbibliographysplit (sty/citeTools.sty) if loaded, else \printbibliography
+\newcommand{\BinderBibliography}{%
+  \IfBinderTop{%
+    \ifdefined\printbibliographysplit
+      \printbibliographysplit
+    \else
+      \printbibliography
+    \fi
+  }%
+}

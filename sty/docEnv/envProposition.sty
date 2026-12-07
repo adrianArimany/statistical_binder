@@ -1,0 +1,120 @@
+\ProvidesPackage{sty/docEnv/envProposition}
+
+% ==================================================================
+% HOW TO USE
+% ==================================================================
+%   \begin{mprop}[<number>][<name>][<label>]
+%     ... statement ...
+%   \end{mprop}
+%
+%   All three options are optional and go in this order. To skip one,
+%   leave it empty: [] .
+%   <number>  empty or omitted -> automatic (1, 2, 3, ...)
+%             given            -> printed as is, e.g. A.3 or CH1.2
+%                                 (does not advance the automatic count)
+%   <name>    shown in parentheses after the number; may contain a citation
+%   <label>   for references; if omitted it is prop:<number> (prop:1, prop:A.3)
+%
+% Examples
+%   \begin{mprop}                           -> Proposition 1.
+%   \begin{mprop}[][Moments][prop:mom]      -> Proposition 2 (Moments).
+%   \begin{mprop}[A.3][Closure][prop:clos]  -> Proposition A.3 (Closure).
+%   \begin{mprop}[CH1.2]                    -> Proposition CH1.2.  (label prop:CH1.2)
+%
+%   From another source: put the citation in the name
+%   \begin{mprop}[][Moments, \cite[Prop.~2.5.10]{LehmannCasella1998}][prop:mom]
+%   -> Proposition 2 (Moments, Lehmann and Casella 1998, Prop. 2.5.10).
+%
+% ==================================================================
+% HOW TO REFERENCE   (compile twice so the numbers appear)
+% ==================================================================
+%   \ref{prop:mom}             -> 2
+%   \cref{prop:mom}            -> proposition 2
+%   \Cref{prop:mom}            -> Proposition 2                    (start of a sentence)
+%   \autoref{prop:mom}         -> Proposition 2
+%   \nameref{prop:mom}         -> Moments                          (the <name>)
+%   \cref{prop:clos}           -> proposition A.3                  (manual numbers work too)
+%   \cref{prop:1,prop:mom}     -> propositions 1 and 2
+%   \cref{prop:mom,prop:clos}  -> proposition 2 and proposition A.3
+%   All of these are clickable links to the proposition.
+%
+% Numbering is automatic and continues through the whole document;
+% it does not restart per assignment.
+% Same options and references as mtheorem (see envTheorem.sty).
+% ==================================================================
+
+\newtheorem{prop}{Proposition}
+
+% Names used by \cref / \Cref (cleveref) and \autoref (hyperref)
+\@ifpackageloaded{cleveref}{%
+  \crefname{prop}{proposition}{propositions}%
+  \Crefname{prop}{Proposition}{Propositions}%
+  \crefname{mprop@manual}{proposition}{propositions}%
+  \Crefname{mprop@manual}{Proposition}{Propositions}%
+}{}
+\providecommand{\propautorefname}{Proposition}
+\providecommand{\mprop@manualautorefname}{Proposition}
+
+\newcommand{\mprop@printname}[1]{%
+  \if\relax\detokenize{#1}\relax
+  \else\ (\textit{#1})%
+  \fi
+}
+
+% automatic numbering
+\newcommand{\mprop@auto}{%
+  \refstepcounter{prop}%
+  \edef\mprop@number{\theprop}%
+}
+% manual numbering, e.g. A.3
+\newcounter{mprop@manual}% own counter: gives manual numbers a proper link
+                           % anchor and \autoref/\cref name
+\newcommand{\mprop@manual}[1]{%
+  \def\mprop@number{#1}%
+  \addtocounter{mprop@manual}{1}% step by 2: \cref never folds manual numbers into a range
+  \refstepcounter{mprop@manual}%
+  \protected@edef\@currentlabel{#1}% so \ref prints "A.3"
+  \@ifundefined{cref@currentlabel}{}%
+    {\protected@edef\cref@currentlabel{[mprop@manual][\arabic{mprop@manual}][]#1}}% \cref prints "A.3"
+}
+
+% Stores a name/title for \nameref with any \footnote / \footnotemark removed:
+% the heading keeps its footnote, the stored copy (used by \nameref and
+% written to the .aux file) does not. Without this, a \footnote in a name
+% stops the compile with "Use of \\smash doesn't match its definition", and
+% with \protect\footnote every \nameref would print a duplicate footnote.
+% Works with or without \protect in front of \footnote.
+\ExplSyntaxOn
+\providecommand{\mstore@labelname}[1]{
+  \group_begin:
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_remove_all:Nn \l_tmpa_tl { \protect } % typed \protect's are not needed here
+    \def\footnote##1{} % plain macros: expand to nothing inside the copy
+    \def\footnotemark{}
+    \protected@xdef\mstore@tmp{\l_tmpa_tl}
+  \group_end:
+  \let\@currentlabelname\mstore@tmp
+}
+\ExplSyntaxOff
+
+
+% [number][name][label] -- all optional
+\NewDocumentEnvironment{mprop}{o o o}
+{%
+  \par\noindent
+  \IfNoValueTF{#1}
+    {\mprop@auto}
+    {\IfBlankTF{#1}{\mprop@auto}{\mprop@manual{#1}}}%
+  \IfValueTF{#2}{\mstore@labelname{#2}}{\def\@currentlabelname{}}% for \nameref
+  \IfNoValueTF{#3}
+    {\label{prop:\mprop@number}}
+    {\label{#3}}%
+  \textbf{Proposition \mprop@number\IfValueT{#2}{\mprop@printname{#2}}.}\par\noindent
+}
+{\par}
+
+
+% \begin{mprop}[][Fundamental][prop:fund]   % auto number, named, custom label
+%   ...
+% \end{mprop}
+

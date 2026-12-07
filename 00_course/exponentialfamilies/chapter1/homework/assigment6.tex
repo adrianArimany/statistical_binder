@@ -1,0 +1,128 @@
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={Homework 1.6 },
+  duedate={December 2, 2026},
+  toc=true,
+  exlist = false,
+  label= asg:hw6
+]
+\subsection[1.6]{Homework 1.6}{
+Numerically calculate values of $-l_0'(y)$ to estimate $\eta$ using lemma 1.1. for $y\sim Poi(\mu)$. Does it work? 
+}
+\begin{proof}[Solution]
+Observe that Lemma 1.1, requires that $f(y)$ needs to be continuous on $[y_0,y_1]$, but because we have discrete data, it fails to be continuous, and so the equality doesn't hold; however, when we can compare numerically lemma 1.1, but first we need to use a different form for $-l_0'(y)$. The carrier in the Poisson is $g_0(y)=1/y!$, and so we have that $l_0(y) = -\log(y!)$, and so if you read the Code for the table below, the simulation to estimate the value for $E_{\text{sim}}$ uses the 
+\[
+\sum_{k=1}^y \log(k) = \log(y!) 
+\]
+And as the table shows, the error decreases as the expected value $\mu$ increases. 
+
+
+\begin{table}[H]
+  \centering
+  \label{tab:sim_comparison}
+  \begin{tabular}{
+    S[table-format=3.0]
+    S[table-format=1.2]
+    S[table-format=1.2]
+    S[table-format=1.2]
+    S[table-format=1.5]
+    S[table-format=1.2e-2]
+  }
+    \toprule
+    {$\mu$} & {$\eta$} & {$E_{\mathrm{exact}}$} & {$E_{\mathrm{sim}}$} & {$\mathrm{err}$} & {$P_{y_0}$} \\
+    \midrule
+    1   & 0    & 0.351 & 0.353 & 0.351   & 3.68e-1  \\
+    3   & 1.10 & 1.00  & 1.00  & 0.0943  & 4.98e-2  \\
+    10  & 2.30 & 2.25  & 2.25  & 0.0551  & 4.54e-5  \\
+    30  & 3.40 & 3.38  & 3.38  & 0.0172  & 9.36e-14 \\
+    100 & 4.61 & 4.60  & 4.60  & 0.00504 & 3.72e-44 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{proof}
+\begin{quote}
+    The solution above showed that clearly that lemma 1.1. doesn't guarantee equality with discrete distributions, nevertheless, there is an alternative form of lemma 1.1. which can be applied to discrete distribution. Which is presented next.
+\end{quote}
+
+\subsection[Prop. A.1.6]{Proposition A: Lemma 1.1. for Discrete distributions}{
+Let $\mathcal{G}=\{g_\eta(y)=e^{\eta y-\psi(\eta)}g_0(y):\eta\in A\}$ be a one-parameter
+exponential family whose sample space is a set of consecutive integers
+\[
+  \mathcal{Y}=\{y_0,\,y_0+1,\,\dots,\,y_1\}\subseteq\mathbb{Z},
+  \qquad y_1\le\infty ,
+\]
+with carrier measure $m$ equal to counting measure on $\mathcal{Y}$, and $g_0(y)>0$ for all
+$y\in\mathcal{Y}$. Define the ratio
+\[
+  r(y)=\frac{g_0(y-1)}{g_0(y)}, \qquad y\in\mathcal{Y},
+\]
+with the convention $g_0(y_0-1)=0$, so that $r(y_0)=0$. Then for every $\eta\in A$,
+\[
+  E_\eta\bigl[r(y)\bigr] \;=\; e^{\eta}\bigl(1-g_\eta(y_1)\bigr),
+\]
+where $g_\eta(y_1)$ is replaced by $0$ when $y_1=\infty$.
+}
+\begin{proof}
+    
+\end{proof}
+
+\subsection[Prop. B.1.6]{Proposition B: Corollary to Lemma 1.1. to the Poisson Distribution}{
+For the Poisson family, $\mathcal{Y}=\mathbb{N}_0$ (so $y_0=0$, $y_1=\infty$) and
+$g_0(y)=1/y!$, so $r(y)=y$ and the proposition gives
+\[
+  E_\eta[y]=e^{\eta}=\mu .
+\]
+}
+\begin{proof}
+    
+\end{proof}
+
+\NormalSubsections
+\subsection{Code for HW 1.6}
+
+\begin{lstlisting}[language=R, caption={ Code used to estimate $-l_0'(y)$ with $y\sim Poi(\mu)$}, numbers=none]
+library(tidyverse)
+
+check_mu <- function(mu, ymax = 200, nsim = 1e5) {
+  eta <- log(mu)
+  tbl <- tibble(y = 0:ymax) |>
+    mutate(p = dpois(y, mu),                  # g_eta(y)
+           score = if_else(y >= 1, log(y), NA_real_))  # -backward diff of l_0 = log y
+  
+  # exact expectation (weighted), conditioning on y >= 1 because log 0 = -Inf
+  E_exact <- with(filter(tbl, y >= 1), sum(score * p) / sum(p))
+  
+  # Monte Carlo version
+  ys <- rpois(nsim, mu)
+  E_sim <- mean(log(ys[ys >= 1]))
+  
+  tibble(mu = mu, eta = eta, E_exact = E_exact, E_sim = E_sim,
+         err = abs(E_exact - eta), P_y0 = dpois(0, mu))
+}
+
+set.seed(1)
+map_dfr(c(1, 3, 10, 30, 100), check_mu)
+
+\end{lstlisting}
+
+\begin{lstlisting}[language=R, caption={ Simplier form  to estimate $-l_0'(y)$ with $y\sim Poi(\mu)$ }, numbers=none]
+
+summary_val2 <- local({
+  lambda <- 10
+  eta <- log(lambda)
+  y   <- 0:400                          # wide enough that the tail is negligible
+  p   <- dpois(y, lambda)               # g_eta(y)
+  E   <- eta - (0 - dpois(0, lambda))   # y1 = Inf so g_eta(y1) = 0; y0 = 0
+  l   <- digamma(y + 1)                 # -l_0'(y), with l_0 = -log Gamma(y+1)
+  hatl <- sum(l * p)                    # E_eta[-l_0'(y)]
+  list(lambda = lambda, eta = eta, E = E, hatl = hatl, err = abs(E - hatl))
+})
+
+
+\end{lstlisting}
+\ExercisesAsSubsections
+
+
+
+\end{assignment}

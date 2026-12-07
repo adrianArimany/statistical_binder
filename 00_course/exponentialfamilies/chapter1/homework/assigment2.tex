@@ -1,0 +1,116 @@
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={Homework 1.2 },
+  duedate={26 November 2026},
+  toc=true,
+  exlist = false,
+  label= asg:hw2
+]
+\subsection[1.2]{Homework 1.2}{
+We can reparameterized $\mathcal{G}$ in terms of $\Bar{\eta} = c\eta$ and $\Bar{y} = y/c$. Explicitly describe the reparameterized densities $\Bar{g}_0(\Bar{y})$ 
+}
+
+Recall that $\mathcal{G}$ has the form
+\[
+\mathcal{G} = \{ g_{\eta}(y) = e^{\eta y - \psi(\eta)}g_0(y)m(dy), \eta \in A, y \in \mathcal{Y}\}
+\]
+\begin{proof}[Solution]
+Let $\eta c = \bar{\eta} $ and $y/c = \bar{y}$, where we have now 
+\begin{table}[H]
+    \centering
+    \caption*{Exponential family components on $\bar{\eta}$ and $\bar{y}$}
+    \label{tab:exp-family-bar}
+    \begin{tabular}{l|c}
+        Sample Space & $\bar{\mathcal{Y}}$ \\
+        Parameter Space & $\bar{A}$ \\
+        Carrier density and measure & $\bar{g}_0$, $\bar{m}$ \\
+        Normalizer & $\bar{\psi}$ \\
+        \hline
+    \end{tabular}
+\end{table}
+We need to show that if $y \sim g_{\eta}$ then $\bar{y}=y/c$ has density $\bar{g}_{\bar{\eta}}(\bar{y}) = e^{\bar{\eta}\bar{y}-\bar{\psi}(\bar{\eta})}\bar{g}_0(\bar{y})$ with respect to measure $\bar{m}$. As a note, observe that when we operate, $\bar{\eta}\bar{y} = \eta c \cdot y/c = \eta y $, and so the exponent remains unchanged under this transformation.\\
+
+Consider some set $B$, with $cB = \{cb \ : \ b \in B\}$, we know that
+\[
+\bar{y} \in B \iff \frac{y}{c} \in cB \iff y \in cB 
+\]
+so we have the same events under a bijection $T$ with $T(x) =x/c$, giving us 
+\[
+P(\bar{y}\in B) = P(y \in T^{-1}(B)) =  P(y \in cB) = \int_{cB}e^{\eta y-\psi(\eta)}g_0(y)m(dy)
+\]
+Now if we substitute $y =\bar{y}c$ in the integral:
+\[
+\int_{cB}e^{\eta \bar{y}c - \psi(\eta)}g_0(\bar{y}c)m(d\bar{y}c)
+\]
+We need to verify that $m(d\bar{y}c)$ is a measure with discrete and continuous $\bar{y}$. This can be much simplified with Lebesgue measure, but for know we going to omit using any Measure theory specific result, however please refer to the lemma below in case you which to apply Lebesgue measure directly.\\
+
+On the discrete case (via pmf):\\
+
+For any value $v$,
+\[
+P(\bar{y}=v) = P(\frac{y}{c}=v) = P(y=cv)
+\]
+Because we have that $y/c \iff y = cv$ (since $c\neq 0$), so the pmf of $\bar{y}$ is the pmf of $y$ evaluated at $cv$, with "no extra factor". And so each point are relabel with $y \mapsto y/c$, and each keeps its probability. As an example, in the Poisson distribution, take $c=2$, $P(\bar{y}=1.5) = P(y/2 = 1.5) = P(y = 3)$.\\
+
+On the continuous case (via CDF):
+
+Here $P(\bar{y}=v) = 0$ and so we need to use CDF (rather than PDF). For that suppose that $c > 0$, since inequality is preserved under positive multiplication,
+\[
+F_{\bar{y}}(v) = P(y/c \leq v) = P(y \leq vc) = F_y(vc)
+\]
+Now we differentiate to obtain back the PDF, which by chain rule
+\[
+f_{\bar{y}}(v) = cf_y(cv)
+\]
+Meanwhile for $c < 0$, we use the complement to obtain
+\[
+F_{\bar{y}}(v)= P(y/c \leq v) = P(y \geq vc) = 1- P(y\leq cv) = 1 -F_y(vc)
+\]
+By differentiation we obtained again by chain rule
+\[
+f_{\bar{y}} = -cf_y(cv)
+\]
+Observe that in both cases we can work them simultaneously with $f_{\bar{y}} = |c|f_y(cv)$. Notice that $|c|$ is the Jacobian as we have just done a transformation.\\
+
+Now we need to show that $g_{\bar{\eta}}(\bar{y}) \in \mathcal{G}$. For that use $f_y = g_{\eta}$ and as we noted previously $\eta y =\bar{\eta}\bar{y}$. Again we apply separately for discrete and continuous case\footnote{Observe that under Lebesgue Theory, we can omit to work with discrete and continuous separately, a clear advantage.}. So for the discrete case, with mass respect to counting measure on $\bar{\mathcal{Y}} = \mathcal{Y}/c$,
+
+\[
+f_{\bar{y}}(\bar{y}) = \bar{g}_{\bar{\eta}}(\bar{y}) = \exp\Big\{ \bar{\eta}\bar{y} - \bar{\psi}(\bar{\eta})\Big\}g_0(c\bar{y}) 
+\]
+
+And for the continuous case, with density respect to Lebesgue measure $d\bar{y}$,
+\[
+f_{y}(\bar{y}) = \exp\Big\{\bar{\eta}\bar{y} - \bar{\psi}(\bar{\eta}) \Big\}|c| g_0(\bar{cy})
+\]
+
+We have that the components for these exponential families are 
+\begin{itemize}
+    \item Carrier: 
+    \begin{enumerate}
+        \item Discrete: $\bar{g_0}(\bar{y}) = g_0(c\bar{y})$
+        \item Continuous: $|c|\bar{g_0}(\bar{y}) = |c|g_0(c\bar{y})$
+    \end{enumerate}
+    \item Normalizer: $\bar{\psi}(\bar{\eta}) = \psi(\bar{\eta}/c)$
+    \item Parameter Space: $\bar{A} = cA = \{c\eta \ :\ \eta\in A\}$
+    \item Sample space: $\bar{\mathcal{Y}}=\mathcal{Y}/c = \{y/c \ : \ y \in \mathcal{Y}\}$
+\end{itemize}
+
+
+
+
+\end{proof}
+
+
+
+
+
+\subsection[Lemma A.1.2]{Lemma A}{
+Suppose that $y$ has density $g$ with respect to $m$, and $T$ is a bijection. Then $\bar{y} = T(y)$ has density $g \circ T^{-1}$ with respect to $T_*m$
+}
+\begin{proof}
+The proof is omitted after measure theory has been learned.    
+\end{proof}
+Essentially this shows that the density keeps its form, $g$ evaluated at $T^{-1}(u)$. Resulting in that \textbf{all the change goes into the measure }. And so with $T(x) = x/c$, this gives density $g(cu)$ with respect to $T_*m$. And so if we apply the lemma with $g = g_{\eta}$, $T(y) = y/c$, and $\bar{m}=T_*m$, and use $\eta y =\bar{\eta}\bar{y}$ one could get an answer for both discrete and continuous case (and even the mixture) together. Again this should be properly garsp after taking the course on measure theory.
+
+\end{assignment}

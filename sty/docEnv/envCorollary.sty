@@ -1,0 +1,148 @@
+\ProvidesPackage{sty/docEnv/envCorollary}
+
+% ==================================================================
+% HOW TO USE
+% ==================================================================
+%   \begin{mcorollary}[<number>][<name>][<label>]
+%     ... statement ...
+%   \end{mcorollary}
+%
+%   All three options are optional and go in this order. To skip one,
+%   leave it empty: [] .
+%   <number>  empty or omitted -> automatic (1, 2, 3, ...)
+%             given            -> printed as is, e.g. A.3 or CH1.2
+%                                 (does not advance the automatic count)
+%   <name>    shown in parentheses after the number; may contain a citation
+%   <label>   for references; if omitted it is cor:<number> (cor:1, cor:A.3)
+%
+% Examples
+%   \begin{mcorollary}                             -> Corollary 1.
+%   \begin{mcorollary}[][Unbiasedness][cor:unb]    -> Corollary 2 (Unbiasedness).
+%   \begin{mcorollary}[A.3][Uniqueness][cor:uniq]  -> Corollary A.3 (Uniqueness).
+%   \begin{mcorollary}[CH1.2]                      -> Corollary CH1.2.  (label cor:CH1.2)
+%
+%   From another source: put the citation in the name
+%   \begin{mcorollary}[][Unbiasedness, \cite[Cor.~2.5.10]{LehmannCasella1998}][cor:unb]
+%   -> Corollary 2 (Unbiasedness, Lehmann and Casella 1998, Cor. 2.5.10).
+%
+% ==================================================================
+% HOW TO REFERENCE   (compile twice so the numbers appear)
+% ==================================================================
+%   \ref{cor:unb}            -> 2
+%   \cref{cor:unb}           -> corollary 2
+%   \Cref{cor:unb}           -> Corollary 2                      (start of a sentence)
+%   \autoref{cor:unb}        -> Corollary 2
+%   \nameref{cor:unb}        -> Unbiasedness                     (the <name>)
+%   \cref{cor:uniq}          -> corollary A.3                    (manual numbers work too)
+%   \cref{cor:1,cor:unb}     -> corollaries 1 and 2
+%   \cref{cor:unb,cor:uniq}  -> corollary 2 and corollary A.3
+%   All of these are clickable links to the corollary.
+%
+% Numbering is automatic and continues through the whole document;
+% it does not restart per assignment.
+% Same options and references as mtheorem (see envTheorem.sty).
+% ==================================================================
+
+\makeatletter
+
+% Counter
+\newtheorem{cor}{Corollary}
+
+% Names used by \cref / \Cref (cleveref) and \autoref (hyperref)
+\@ifpackageloaded{cleveref}{%
+  \crefname{cor}{corollary}{corollaries}%
+  \Crefname{cor}{Corollary}{Corollaries}%
+  \crefname{mcor@manual}{corollary}{corollaries}%
+  \Crefname{mcor@manual}{Corollary}{Corollaries}%
+}{}
+\providecommand{\corautorefname}{Corollary}
+\providecommand{\mcor@manualautorefname}{Corollary}
+
+% Name printer
+\newcommand{\mcor@printname}[1]{%
+  \if\relax\detokenize{#1}\relax
+  \else\ (\textit{#1})%
+  \fi
+}
+% Environment
+% automatic numbering
+\newcommand{\mcor@auto}{%
+  \refstepcounter{cor}%
+  \edef\mcor@number{\thecor}%
+}
+% manual numbering, e.g. A.3
+\newcounter{mcor@manual}% own counter: gives manual numbers a proper link
+                           % anchor and \autoref/\cref name
+\newcommand{\mcor@manual}[1]{%
+  \def\mcor@number{#1}%
+  \addtocounter{mcor@manual}{1}% step by 2: \cref never folds manual numbers into a range
+  \refstepcounter{mcor@manual}%
+  \protected@edef\@currentlabel{#1}% so \ref prints "A.3"
+  \@ifundefined{cref@currentlabel}{}%
+    {\protected@edef\cref@currentlabel{[mcor@manual][\arabic{mcor@manual}][]#1}}% \cref prints "A.3"
+}
+
+% Stores a name/title for \nameref with any \footnote / \footnotemark removed:
+% the heading keeps its footnote, the stored copy (used by \nameref and
+% written to the .aux file) does not. Without this, a \footnote in a name
+% stops the compile with "Use of \\smash doesn't match its definition", and
+% with \protect\footnote every \nameref would print a duplicate footnote.
+% Works with or without \protect in front of \footnote.
+\ExplSyntaxOn
+\providecommand{\mstore@labelname}[1]{
+  \group_begin:
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_remove_all:Nn \l_tmpa_tl { \protect } % typed \protect's are not needed here
+    \def\footnote##1{} % plain macros: expand to nothing inside the copy
+    \def\footnotemark{}
+    \protected@xdef\mstore@tmp{\l_tmpa_tl}
+  \group_end:
+  \let\@currentlabelname\mstore@tmp
+}
+\ExplSyntaxOff
+
+
+% [number][name][label] -- all optional; an empty [] number means automatic
+\NewDocumentEnvironment{mcorollary}{o o o}
+{%
+  \par\noindent
+  \IfNoValueTF{#1}
+    {\mcor@auto}
+    {\IfBlankTF{#1}{\mcor@auto}{\mcor@manual{#1}}}%
+  \IfValueTF{#2}{\mstore@labelname{#2}}{\def\@currentlabelname{}}% for \nameref
+  \IfNoValueTF{#3}
+    {\label{cor:\mcor@number}}
+    {\label{#3}}%
+  \textbf{Corollary \mcor@number\IfValueT{#2}{\mcor@printname{#2}}.}\par\noindent
+}
+{\par}
+
+\makeatother
+
+% \begin{mcorollary}[B.2][Important Case][cor:important]
+% Text.
+% \end{mcorollary}
+
+
+% \makeatletter
+% % 1. Define the counter and base name
+% \newtheorem{cor}{Corollary}
+
+% % 2. Reuse or define the name printing command
+% % If you already have \mthm@printname defined, you don't need this next line
+% \newcommand{\mcor@printname}[1]{\ifdefstrequal{#1}{}{}{ (\textit{#1})}}
+
+% % 3. Define the Environment
+% \NewDocumentEnvironment{mcorollary}{O{} o}
+%   {%
+%     \refstepcounter{cor}%
+%     \IfNoValueTF{#2}{\label{cor:\thecor}}{\label{#2}}%
+%     \par\noindent{\textbf{Corollary} \thecor\mcor@printname{#1}.}\par\noindent
+%   }
+%   {\par}
+% \makeatother
+
+
+% \begin{mcorollary}[][cor:result1]
+% Final result text.
+% \end{mcorollary}

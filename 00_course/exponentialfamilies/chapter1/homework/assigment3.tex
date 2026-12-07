@@ -1,0 +1,242 @@
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={Homework 1.3 },
+  duedate={December 1, 2026},
+  toc=true,
+  exlist = false,
+  label= asg:hw3
+]
+
+Reminders:
+
+A Poisson random variable $Y$ has expectation $\mu > 0$, and has a support on non-negative integers $\mathbb{N}_0$. The mass probability function is 
+\[
+P_{\mu}\{Y=y\}= e^{-\mu}\mu^y/y! \qquad y \in \mathbb{N}_0
+\]
+The densities $e^{-\mu}\mu^y/y!$ taken with respect to counting measure on $\mathcal{Y} = \mathbb{N}_0$, can be written in the exponential family form as
+\[
+g_{\eta}(y) = e^{\eta y - \psi(\eta)}g_0(y) \begin{cases}
+    \eta = log\mu & (\mu = e^{\eta})\\
+    \psi(\eta) = e^{\eta} & (= \mu)\\
+    g_0(y) = 1/y! & (\text{carrier})  
+    \end{cases}
+\]
+(here ($g_0(y)$) is not a member of $\mathcal{G}$, and is not ever a proper density.)
+
+
+\subsection[1.3.a]{Homework 1.3.a}{
+\begin{enumerate}
+    \item[a)] Rewrite $\mathcal{G}$ so that $g_0(y)$ corresponds to the Poisson distribution with $\mu=1$.
+\end{enumerate}
+}
+\begin{proof}[Solution (a)]
+Recall we are given that in the original $g_{\eta}(y)$ we have $\psi(\eta) = e^{\eta}$, $\eta = log(\mu) \Rightarrow \mu = e^{\eta}$ and the carrier is  $g_0(y) = 1/y!$.  We are told that $\mu = 1$, so we have that $\mu = e^{\eta}$ so $\eta= 0$. Which we can know determine what the new carrier $\tilde{g}_0$. For that take evaluate $\eta =0$ on $g_{\eta}(y)$ which gives us
+\[
+g_{\eta = 0}(y) = g_{0}(y) = \exp\Big\{\  0y - \underset{\psi(0)}{e^{0}}\ \Big\}\frac{1}{y!} = e^{-e^0}\frac{1}{y!} = e^{-1}/y! 
+\]
+So we have that our new carrier is $\tilde{g}_0(y) = e^{-1}/y!$. With this we can find the new normalizer $\tilde{\psi}$. For this observe that we can use $\tilde{g}_0(y) = e^{-1}/y! \Rightarrow e\cdot \tilde{g}_0(y) = 1/y! = g_0(y)$ and so
+\[
+g_{\eta}(y) = e^{\eta y-e^{\eta}}( e^1\cdot \tilde{g}_0(y)) = e^{1+\eta y -e^{\eta}}\tilde{g}_0(y) = e^{\eta y -(e^{\eta}-1)}\tilde{g}_0(y) 
+\]
+And so the new carrier should be $\tilde{\psi}(\eta) = e^{\eta}-1$\footnote{In case you where confused, since we choose components by the form of $\mathcal{G}$, $\psi$ is always subtracting, that is why we can not select $\tilde{\psi}(\eta) = 1-e^{\eta}$, as this would not be cohesive the original form of $\mathcal{G}$. That is why we did that last equality to keep the form consistent. Though keep in mind that we want the form because we can then guarantee results. For example, notice that comparing (A) $e^{\eta} -1$ vs  (B) $1-e^\eta$ on $\tilde{\psi}(\eta)$. By Jensen inequality, $\tilde{\psi}(\eta) \geq \eta \mu_0 = \eta$, at $\eta = 1$, (A) gives $e-1 \approx 1.72 \geq 1$, while (B) gives $1-e \approx -1.72 <1$. So only version (A) guarantees consistency.}.
+
+So with all together our new $\mathcal{G}$ with Poisson distribution with $\mu =1$ gives
+\[
+g_{\eta}(y) = \exp\{\eta y- \tilde{\psi}(\eta)\}\tilde{g}_0(y),
+\]
+\begin{itemize}
+    \item Carrier: $\tilde{g}_0(y) = e^{-1}/y!$
+    \item Normalizer: $\tilde{\psi}(\eta) = e^{\eta}-1$ which observe that $\tilde{\psi}(\eta) = \psi(\eta) - \psi(0)$
+    \item Canonical parameter: $\mu = \log(\mu) \in \mathbb{R}$
+    \item Sample Space: $\mathcal{Y} = \mathbb{N}_0$
+    \item tilting term: $\eta y$
+\end{itemize}
+Observe that the tilting term $\eta y$ didn't alter under this new form, but this is not always the case. 
+\end{proof}
+
+
+\subsection[1.3.b]{Homework 1.3.b}{
+\begin{enumerate}
+     \item[b)] Carry out the numerical calculations that tilt Poi(12), as seen in the figure 1.1. into Poi(6).
+\end{enumerate}
+}
+\begin{proof}[Solution (b)]
+We have that $\eta_0 = \ln(12)$, so using the general identity for exponential families we know that
+\[
+g_{\eta}(y) = e^{(\eta-\eta_0)y - [\psi(\eta)-\psi(\eta_0)]}g_{\eta_0}(y) \qquad \psi(\eta) = e^{\eta}
+\]
+So given $\eta_0$
+\[
+g_{12}(y) = \frac{e^{-12}12^y}{y!} = e^{y\log 12-12}\frac{1}{y!} \qquad y \in \mathbb{N}_0 
+\]
+Where $\log(12) := \eta_0$ and $\psi(\eta_0) = 12$. If the target is to arrive at $\eta = 6$, we then have that
+\begin{itemize}
+    \item Carrier: $g_{\eta_0} = g_{\ln(12)} = Poi(12)$
+    \item Normalizer: $\psi(\eta) - \psi(\eta_0) = 6-12 =-6$
+    \item Change in natural parameter: $\Delta \eta = \ln(6) - \ln(12)=-\ln(2)$, so the tilting factor becomes 
+    \[
+    e^{\Delta\eta y} = e^{-\ln(2) y} = (1/2)^y
+    \]
+\end{itemize}
+Giving us
+\[
+g_6(y) = e^6\Big(\frac{1}{2}\Big)^yg_{12}(y)
+\]
+By tabulating the values of $g_{12}(y)$ with $y = \{0,1,2,\ldots, 30\}$ we obtained:
+
+\begin{table}[H]
+\centering
+\caption{Numerical values }
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{*{12}{r}}
+\toprule
+$y$ & $g_{12}(y)$ & tilt & tilted & $g_6(y)$ & err &
+$y$ & $g_{12}(y)$ & tilt & tilted & $g_6(y)$ & err\\
+\midrule
+0 & 0.00001 & 0.00001 & 0.00248 & 0.00248 & 1.2e-15 & 16 & 0.05429 & 0.00000 & 0.00033 & 0.00033 & 1.6e-16\\
+1 & 0.00007 & 0.00004 & 0.01487 & 0.01487 & 7.3e-15 & 17 & 0.03832 & 0.00000 & 0.00012 & 0.00012 & 5.8e-17\\
+2 & 0.00044 & 0.00011 & 0.04462 & 0.04462 & 2.2e-14 & 18 & 0.02555 & 0.00000 & 0.00004 & 0.00004 & 1.9e-17\\
+3 & 0.00177 & 0.00022 & 0.08924 & 0.08924 & 4.4e-14 & 19 & 0.01614 & 0.00000 & 0.00001 & 0.00001 & 6.1e-18\\
+4 & 0.00531 & 0.00033 & 0.13385 & 0.13385 & 6.6e-14 & 20 & 0.00968 & 0.00000 & 0.00000 & 0.00000 & 1.8e-18\\
+\addlinespace
+5 & 0.01274 & 0.00040 & 0.16062 & 0.16062 & 7.9e-14 & 21 & 0.00553 & 0.00000 & 0.00000 & 0.00000 & 5.2e-19\\
+6 & 0.02548 & 0.00040 & 0.16062 & 0.16062 & 7.9e-14 & 22 & 0.00302 & 0.00000 & 0.00000 & 0.00000 & 1.4e-19\\
+7 & 0.04368 & 0.00034 & 0.13768 & 0.13768 & 6.8e-14 & 23 & 0.00157 & 0.00000 & 0.00000 & 0.00000 & 3.7e-20\\
+8 & 0.06552 & 0.00026 & 0.10326 & 0.10326 & 5.1e-14 & 24 & 0.00079 & 0.00000 & 0.00000 & 0.00000 & 9.3e-21\\
+9 & 0.08736 & 0.00017 & 0.06884 & 0.06884 & 3.4e-14 & 25 & 0.00038 & 0.00000 & 0.00000 & 0.00000 & 2.2e-21\\
+\addlinespace
+10 & 0.10484 & 0.00010 & 0.04130 & 0.04130 & 2.0e-14 & 26 & 0.00017 & 0.00000 & 0.00000 & 0.00000 & 5.1e-22\\
+11 & 0.11437 & 0.00006 & 0.02253 & 0.02253 & 1.1e-14 & 27 & 0.00008 & 0.00000 & 0.00000 & 0.00000 & 1.1e-22\\
+12 & 0.11437 & 0.00003 & 0.01126 & 0.01126 & 5.5e-15 & 28 & 0.00003 & 0.00000 & 0.00000 & 0.00000 & 2.5e-23\\
+13 & 0.10557 & 0.00001 & 0.00520 & 0.00520 & 2.6e-15 & 29 & 0.00001 & 0.00000 & 0.00000 & 0.00000 & 5.1e-24\\
+14 & 0.09049 & 0.00001 & 0.00223 & 0.00223 & 1.1e-15 & 30 & 0.00001 & 0.00000 & 0.00000 & 0.00000 & 1.0e-24\\
+\addlinespace
+15 & 0.07239 & 0.00000 & 0.00089 & 0.00089 & 4.4e-16 &  &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{assignments/Homework1/figures/tilt_overlay_R.png}
+  \label{fig:2}
+\end{figure}
+
+
+\begin{mexample}
+Numerical example illustrating the calculation from $g_{12}(5)$ to $g_6(5)$. 
+
+\begin{itemize}
+    \item Value for $g_{12}(5)$:
+\[
+g_{12}(5) = \frac{e^{-12}12^5}{5!} = 0.01274\ldots
+\]
+    \item Value on the tilt for $y = 5$:
+    \[
+    \text{tilt(5)  } = (1/2)^{5} \cdot g_{12}(5) = 0.03125\cdot 0.01274 = 0.000398  \approx 0.0004\ldots
+    \]
+    \item value on the tilted for $y= 5$, i.e. normalized tilt. Here recall that the normalizing constant is 
+    \[
+    S = \sum_{i=0}^{30} \text{tilt}(y_i) = \sum_{i=0}^{30} (1/2)^{y_i}\cdot g_{12}(y_i) \approx 0.0024788
+    \]
+    And so the Normalized Tilt or Tilted:
+    \[
+    \text{titlted(5) } =  \text{tilt(5)}/S = 0.000398/0.0024788 = 0.16062\ldots 
+    \]
+    We call it normalized tilt, because the sum should equal 1. i.e. $\sum_{i=0}^{30}\text{titlted}(y_i) = 1$
+    \item For $g_{6}(5) = titlted(5)$ which we compared by directly calculating $Poi(6)$ on R, which the error was the relative error: $|tilted(y_i) - Poi(y_i)|$. Looking at the table, we see that numerically there is no distinction. This is further reflected by the Figure above. 
+\end{itemize}
+
+
+
+\end{mexample}
+
+
+\end{proof}
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{assignments/Homework1/figures/poisson_plot.pdf}
+  \caption{Figure 1.1; with densities $\mu = 3,6,9,12,15,18;$ heavy curve with dots for  $\mu = 12$}
+  \label{fig:1}
+\end{figure}
+
+
+
+\NormalSubsections
+\subsection{Code for HW.1.3.b}
+
+% Example: replace with your own code. For a long script, keep it in a
+% separate file and use \lstinputlisting[language=Python]{path/to/file.py}
+\begin{lstlisting}[language=R, caption={Code to obtained the data used to obtained $g_{12}$ and $g_6$}, numbers=none]
+library(tidyverse)
+
+tbl <- tibble(y = 0:30) |>
+  mutate(
+    g12    = dpois(y, lambda = 12),   # carrier g_12(y)
+    tilt   = 0.5^y * g12,             # e^{(eta - eta0) y} g_12(y), eta - eta0 = -log 2
+    tilted = tilt / sum(tilt),        # numerical normalization
+    g6     = dpois(y, lambda = 6),    # exact target g_6(y)
+    err    = abs(tilted - g6)         # should be ~ machine precision
+  )
+
+S <- sum(tbl$tilt)
+
+\end{lstlisting}
+
+\begin{lstlisting}[language=R, caption={Code to get the table compact for latex}, numbers=none]
+library(tidyverse)
+
+fmt_tbl <- tbl |>
+  mutate(
+    y      = sprintf("%d", y),
+    g12    = sprintf("%.5f", g12),
+    tilt   = sprintf("%.5f", tilt),
+    tilted = sprintf("%.5f", tilted),
+    g6     = sprintf("%.5f", g6),
+    err    = sprintf("%.1e", err)
+  )
+
+n_half <- ceiling(nrow(fmt_tbl) / 2) # 16 rows
+pad_df <- function(df, target_rows) {
+  n_pad <- target_rows - nrow(df)
+  if (n_pad > 0) {
+    blank <- as.data.frame(
+      matrix("", nrow = n_pad, ncol = ncol(df)),
+      stringsAsFactors = FALSE
+    )
+    names(blank) <- names(df)
+    df <- bind_rows(df, blank)
+  }
+  df
+}
+
+left_half  <- pad_df(fmt_tbl[1:n_half, ], n_half)
+right_half <- pad_df(fmt_tbl[(n_half + 1):nrow(fmt_tbl), ], n_half)
+
+compact_tbl <- bind_cols(left_half, right_half)
+
+col_headers <- rep(
+  c("$y$", "$g_{12}(y)$", "tilt", "tilted", "$g_6(y)$", "err"),
+  2
+)
+
+knitr::kable(
+  compact_tbl,
+  format = "latex",
+  booktabs = TRUE,
+  align = paste(rep("r", ncol(compact_tbl)), collapse = ""),
+  col.names = col_headers,
+  caption = "Table 1",
+  escape = FALSE
+)
+
+\end{lstlisting}
+\ExercisesAsSubsections
+
+
+\end{assignment}

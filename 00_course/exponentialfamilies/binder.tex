@@ -1,0 +1,22 @@
+% exponentialfamilies/binder.tex  --  sub-binder for one course
+% Compile THIS file to get only Exponential Families; compile main.tex to get everything.
+\documentclass[../../main.tex]{subfiles} % this file is 3 folder below main.tex
+\begin{document}
+
+\part{Exponential Families}
+% contents page only when you compile THIS course on its own
+\IfBinderTop{\tableofcontents}
+
+% a note that only appears when this course is compiled on its own
+\IfMainTF{}{\noindent\textit{Compiled on its own: Exponential Family Only.}}
+
+\subfile{chapter1/subbinder}
+
+% page break between the chapters, EXCEPT when compiling main.tex
+\IfMainTF{}{\newpage}
+
+%\subfile{chapter2/subbinder}
+
+% bibliography only when this course is the document being compiled
+\BinderBibliography
+\end{document}

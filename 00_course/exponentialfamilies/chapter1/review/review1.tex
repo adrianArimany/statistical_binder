@@ -1,0 +1,276 @@
+\begin{assignment}[
+  header  = HeaderB,
+  body = BodyA,
+  title   = {Review 1},
+  duedate = {},
+  topics  = {Delta Method, {Maximum Likelihood Estimation}, Cramer-Rao Bound },
+  toc=true,                                   
+  toctitle={Review: MLE and Cramér–Rao},
+  label= asg:rw1
+]
+
+\begin{quote}
+    For further information check Lehmann and Casella (1998) Theory of Point Estimation (\cite{lehmann1998theory}). As most of this is directly obtained from that textbook, with directly emphasize on \textcite{Efron2022} with the exponential families with one parameter. We will stress this at this point, and again in many instances on this review, we have avoid most of the multivariate statistics in this review as this is meant to be directly used for one parameter exponential families.
+\end{quote}
+    
+
+%No exercises in this .tex so subsections behave as subsections.
+\NormalSubsections
+
+\subsection{Background Reading}
+
+\begin{quote}
+    The content on the exponential family for \textcite{lehmann1998theory} resembles more closely to that from the multi parameter exponential family found in \textcite{Efron2022}. So the content about exponential families in this review will be minimal as it only covers a different notation on what we have worked. This is so that if you proceed to read further on \citeauthor{lehmann1998theory}, the notation should make more sense. 
+\end{quote}
+
+\subsubsection{Alternative Read on Exponential Families}
+
+Alternative written form for the joint exponential form:
+\begin{eq}[Exponential Family]{eq:R1.1}          % [name] optional, {label}
+p_{\theta}(x) = \exp\left[ \sum_{i=1}^s \eta_i(\theta)T_i(x) - B(\theta)\right]h(x)
+\end{eq}
+Where we say that a family $\{P_{\theta}\}$ of distributions is said to form an $s$--dimensional exponential family if the distributions of $P_{\theta}$ have densities as the from in \eqnameref{eq:R1.1}, with respect to some common measure $\mu$ (i.e. $m(dy)$). Where
+\begin{itemize}
+    \item Natural parameter is $\eta_i$ that is a real--valued functions of the parameters;
+    \item Normalized function is $B$, a real--valued function;
+    \item Sufficient statistics is $T_i$
+    \item the data is $x$ that belongs to a sample space $\mathcal{X}$, which is also the support\footnote{Remember the support of a distribution $P$ on $(\mathcal{X},\mathcal{A})$ it is the set of all points $x$ for which $P(A) > 0$ for all open rectangles $A$ that contains $x$.} of the density.
+    \item The carrying measure is denoted as $\mu$ for evident reason from the notation we should keep using $m(dy)$.
+    \item The carrier density is denoted as $h(x)$ 
+\end{itemize}
+Alternatively, for convenience write the $\eta_i$ as the parameter and write the density in the \textit{canonical form}
+\begin{eq}[canonical form]{eq:R1.2}          % [name] optional, {label}
+p(x\mid \eta) = \exp\left[ \sum_{i=1}^s \eta_i(\theta)T_i(x) - A(\eta)\right]h(x).
+\end{eq}
+However, \eqnameref{eq:R1.2} doesn't guarantee a unique form. This means that we can multiply $\eta_i$ by some constant $c$ if at the same time $T_i$ is replaced by $T_i/c$. This "transformation" is exactly as what we have done in Homework 1.2 (\ref{asg:hw2}).  Another interesting detail, is that in either form for the exponential family, the factor (carrier density) $h(x)$ could be absorbed into $m(dy)$, that is because $m(dy)$ as we have already worked in the homework, it can either be treated as a Lebesgue measure or a counting measure; or even be some elaborate measure. 
+Moreover,  the set $\Theta$ of points $\bm{\eta} = (\eta_1, \ldots, \eta_s)$ for which the following integral 
+\[
+\int e^{\sum \eta_i T_i(x)}h(x) m(dx) < \infty
+\]
+is what we already knew as the natural parameter space for the \eqnameref{eq:R1.2} with $\bm{\eta}$ as the natural parameter. In HW 1.1 (\ref{asg:hw1}) we proved in $\mathbb{R}$ that $\Theta$ is convex, \textcite{lehmann1998theory} suggest that it can be extended to $\mathbb{R}^s$, and in fact it also suggest that $\Theta$ can be open (at least is certain applications), though in others is not\footnote{A case where $\Theta$ is not open: using \eqnameref{eq:R1.2} with $s=1$, $T_1(x) = x$, $m(dx)$ is Lebesgue measure, and $h(x)$ is $e^{-|x|}/(1+x^2)$}.\\
+
+There is more content on the exponential family found in \citeauthor{lehmann1998theory}, but for this review, we stop at this point (again we refer to the note on the top).
+
+
+\subsubsection{Sufficient Statistics}
+
+A key motivation behind sufficient statistics is that, in practice, parts of a dataset often carry no information about the unknown distribution. Consequently, the random variable $X$ can be replaced by a statistic $T = T(X)$---not necessarily real-valued---without any loss of information. Informally, $T$ captures all the useful information about $\theta$ contained in $X$. Because of this, one can simulate a new random variable $X'$ from $T$ alone that is distributionally equivalent to $X$, meaning both $X$ and $X'$ convey the exact same information about $\theta$. Ultimately, sufficient statistics allow for data reduction without sacrificing information about the parameter of interest.\\ 
+
+What proceeds on this review about sufficient statistics, one theorem that will be useful in Cramer--Rao, and one example for the Poisson sufficient statistic. \textbf{Though I would like to emphasize that there is a short note in page 34--35; on conditional probabilities and sufficient statistics that could be interesting for a connection to algebraic statistics}. 
+
+\begin{mexample}[][Poisson sufficient statistic Part 1, \cite[Example.~6.2]{lehmann1998theory}][ex:1a]
+Let $X_1$ and $X_2$ be independent Poisson variables with common expectation $\lambda$, so that their joint distribution is
+\[
+P(X_1 = x, X_2 = x_2) = \frac{\lambda^{x_1+x_2}}{x_1!x_2!} e^{-2\lambda}
+\]
+Then, the conditional distribution of $X_1$ given $X_1+X_2 =t$ is given by
+\[
+P(X_1 = x_1 \mid X_1 + X_2 = t) = \frac{(\lambda^te^{-2\lambda}/x_1!)(t-x_1)!}{(\sum_{y=0}^t \lambda^te^{-2\lambda}/y!)(t-y)!} = \frac{1}{x_1!(t-x_1)!}\left(\frac{1}{\sum_{y=0}^t1/y!(t-y)!}\right)^{-1}
+\]
+Since this is independent of $\lambda$, so is the conditional distribution given $t$ of $(X_1, X_2=t-X_1)$, and hence $T=X_1+X_2$ is a sufficient statistic for $\lambda$. Moreover, we show how to reconstruct $(X_1,X_2)$ from $T$, for that notice
+\[
+\sum \frac{1}{y!(t-y)!}= \frac{1}{t!}2^t
+\]
+Resulting in that
+\[
+P(X_1 = x_1 \mid X_1 + X_2 = t) = \binom{t}{x_1}\binom{1}{2}^{x_1}\binom{1}{2}^{t-x_1}
+\]
+resulting in that the conditional distribution of $P(X_1 \mid t)\sim Bin(1/2,t)$, corresponding to $t$ trials with success probability $1/2$. As an illustrative contextualization, let $X_1'$ and $X_2' = t-X_1'$ be the respectively the number of heads and the number of tails in $t$ tosses with a fair coin. Then, the joint conditional distribution of $(X_1', X_2')$ given $t$ is the same as that of $(X_1,X_2)$ given $t$.  
+\end{mexample}
+
+\begin{mtheorem}[R1.1][Factorization Criterion\footnote{Also known as Fisher's factorization theorem.}, \cite[Thm.~6.5]{lehmann1998theory}][thm:cr]
+A necessary and sufficient condition for a statistic $T$ to be sufficient for a family $\mathcal{P} = \{\bm{P}_{\theta} \ : \ \theta \in \Omega\}$ of distributions of $X$ dominated by a $\sigma$--finite measure $m(dx)$is that there exists a non--negative functions $g_{\theta}$ and $h$ such that the densities $p_{\theta}$ of $\bm{P}_{\theta}$ satisfy\footnote{The expression 'a.e.' stands for almost everywhere. To fully grasp the notion of a.e.$m(dx)$ in context it requires measure theory, so either omit the a.e.m(dx) or read elsewhere.}
+\begin{eq}[Fisher's Factorization]{eq:R1.3}          % [name] optional, {label}
+p_{\theta}(x) = g_{\theta}[T(x)](x) \qquad \quad (a.e. m(dx))
+\end{eq}
+\end{mtheorem}
+\begin{proof}
+(Refer the proof to some textbook.)
+\end{proof}
+
+\begin{mexample}[][Poisson sufficient statistic Part 2, \cite[Example.~6.2]{lehmann1998theory}][ex:1b]
+Following \exref{ex:1a}, suppose that we have $X_1,\ldots, X_n$ are iid according to a Poisson distribution with expectation $\lambda$. Then
+\[
+P_{\lambda}(X_1 = x_1, \ldots, X_n = x_n) = \lambda^{\sum x_i}e^{-n\lambda}/\prod (x_i!)
+\]
+This satisfies \eqnameref{eq:R1.3} with $T = \sum X_i$ which is therefore sufficient. Observe as well this is the same constructive argument we used at the beginning of Homework 1.8 (\ref{asg:hw8}).
+\end{mexample}
+
+
+\textbf{In \textcite{lehmann1998theory} there is further theorems that can be used for exponential families in regards to sufficient statistics and in particular the minimal sufficient statistic, we omit these for this review.}
+
+\subsubsection{Convergence in Probability and in Law}
+
+We review convergence in probability for the MLE, while convergence in law for the delta method. We will omit most of the content as some of it should be cover in another review, especially once we move to a multi--parameter exponential family. We initiate with the definition introducing the concept of convergence in probability and consistency\footnote{Note: that consistency is not the same as convergence by law}, followed by a remark emphasizing this concepts. As a side note, convergence by law will be defined later in this subsection. 
+
+\begin{mdef}[R1][def:ConvergeP]{Convergence in Probability and Consistency \cite[Def.~8.1]{lehmann1998theory}}
+A sequence of random variables $Y_n$ defined over sample spaces $(\mathcal{Y}_n, \mathcal{B}_n)$ tends \textit{in probability} to a constant $c$ if for every $a > 0$,
+\begin{eq}[Convergence in Probability]{eq:R1.4}          % [name] optional, {label}
+P[|Y_n-c|\geq a] \to 0 \qquad \text{ as } n \to \infty
+\end{eq}
+Meanwhile, a sequence of estimators $\delta_n$ of $g(\theta)$ is \textit{consistent} if for every $\theta \in \Omega$,
+\begin{eq}[Consistent estimator]{eq:R1.5}          % [name] optional, {label}
+\delta_n \overset{P_{\theta}}{\longrightarrow} g(\theta)
+\end{eq}
+\end{mdef}
+
+As a notation one could write convergence in probability like $Y_n \overset{P}{\to} c$, while for consistency it can be written as $\delta_n \overset{P}{\to} g(\theta)$.
+(Add some remark about the \autoref{def:ConvergeP}).
+
+\begin{mtheorem}[R1.2][MSE criterion for consistency, \cite[Thm.~8.2]{lehmann1998theory}][thm:mse]
+Let $\{\delta_n\}$ be a sequence of estimators of $g(\theta)$ with mean squared error (MSE) $E[\delta_n - g(\theta)]^2$.
+\begin{enumerate}
+    \item If 
+    \begin{eq}[Convergence MSE]{eq:R1.6}          % [name] optional, {label}
+    E[\delta_n - g(\theta)]^2 \to 0 \qquad \quad \text{ for all} \theta,
+    \end{eq}
+    \item Equivalent to Equation \ref{eq:R1.6}, $\delta_n$ is consistent if
+    \begin{eq}[Consistent on MSE]{eq:R1.7}          % [name] optional, {label}
+    b_n(\theta) \to 0 \quad \text{ and } \quad var_{\theta}(\delta_n) \to 0 \qquad \text{ for all } \theta
+    \end{eq}
+    \item In particular, $\delta_n$ is consistent if it is unbiased for each $n$ and if 
+    \begin{eq}[Unbiased on MSE]{eq:R1.8}          % [name] optional, {label}
+    var_{\theta}(\delta_n) \to 0  \qquad \quad \text{ for all } \theta.
+    \end{eq}
+\end{enumerate}
+\end{mtheorem}
+\begin{proof}
+    
+\end{proof}
+
+\begin{mexample}[][Consistency of the Mean, \cite[Example.~8.3]{lehmann1998theory}][ex:R1.2]
+Let $X_1, \ldots, X_n$ be iid with expectation $E[X_i] = \zeta$ and variance $\sigma^2 < \infty$. Then,  $\bar{X} = (X_1+\cdots + X_n)/n$  is an unbiased estimator of $\zeta$ with variance $\sigma^2/n$, and hence is consistent by \cref{thm:mse} (iii).\footnote{In fact, one could prove the consistence of $\bar{X}$ without the need of a finite variance; this is obtained directly using the existence of expectation which was proved by Khinchin.} 
+\end{mexample}
+
+Unfortunately is not true that a consistent estimator always exists. Do note that this will occur in exponential families since this lack of existence depends on how models are parametrized and how is data collected; something which the exponential family (theory--wise) is not concern with. The following table should illustrates three possible cases where there is no consistent estimator:
+
+\begin{table}[H]
+    \centering
+    \caption{Cases where consistency can fail.}
+    \label{tab:failConsistency}
+    \begin{tabularx}{\textwidth}{l X}
+        \toprule
+        \textbf{Case Name Ref.} & \textbf{Short Explanation} \\
+        \midrule
+        Non-identifiability & Because $N(\zeta+\theta, \sigma^2)$ has two location parameters, they cannot be estimated separately and are therefore unidentifiable (see p.~57 of \textcite{lehmann1998theory}); observe this case is special because the random variables are iid. \\
+        Information that doesn't grow & See \cite[Example.~8.5]{lehmann1998theory}, which involves Markov chains. \\
+        Incidental parameter & Known as the Neyman--Scott problem, where a consistent estimator may exist, but the MLE fails. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+However, we can add hypothesis that can prevent any of these cases from ever occurring, though for now we shall omit more on this. We instead proceed to give a motivation on the notion for Convergence in Law. It should have been self-evaluated that consistency is a rather weak property on its own. Because first it requires a large $n$ (something which is not feasible in practice); and secondly, even if the error bound for $\delta_n - g(\theta)$ is 'unknowingly small', there is the mystery that we do not know the order of the error, i.e. it could be $1/n, 1/\sqrt{n}, 1/log(n), $ and so on. To comprehend the order we introduce for a consistent estimator $\delta_n$ its Rate of Convergence of a Consistent Estimator (RCCE), which we set as
+\begin{eq}[RCCE]{eq:R1.9}          % [name] optional, {label}
+    P_n(a) = P\left\{ |\delta_n - g(\theta)| \leq \frac{a}{k_n} \right\}
+\end{eq}
+Using the axioms of probability, we can show analytically $P_n(a) \to 1$ whenever $k_n$ is bounded; while $P_n(a) \to 0$ whenever $k_n$ is unbounded and diverges 'sufficiently fast'. And so with a given $a>0$, we could argue that there might exists an intermediate sequence\footnote{This existence of the intermediate sequence is why the clause on a 'sufficiently fast' divergence is needed.} $k_n \to \infty$ but $P_n(a)$ tends to a limit in the interior of $[0,1]$. However, \textcite{lehmann1998theory} claims that not all consistent estimators can not be studied with \eqnameref{eq:R1.9}, but \citeauthor{lehmann1998theory} suggest that most frequently used consistent estimators do tend to be workable with RCCE. More on the existence on the intermediate sequence, when said sequence exists and a limit function $H$ which is a continuous cdf such that for all $a$,
+\begin{eq}[basis on convergence in law]{eq:R1.10}          % [name] optional, {label}
+    P\{ k_n[\delta_n - g(\theta)] \leq a \} \to H(a) \qquad \text{ as } n\to \infty.
+\end{eq}
+The equation above is saying that the error $|\delta_n -g(\theta)|$ tends to zero at rate $1/k_n$, but said rate is not unique determined by that equation alone. It could be that $|\delta_n -g(\theta)|$ is simultaneously being determined by $1/k_n'$ for another sequence $k_n'$. In fact, it is possible to apply algebraic limit laws to $k_n$ and $k_n'$ and the resulting sequence also be a rate that determines $|\delta_n -g(\theta)|$. With that in mind, we now provide the formalization on \eqnameref{eq:R1.10}:
+
+\begin{mdef}[R1][def:ConvergeL]{Convergence in Law \cite[Def.~8.6]{lehmann1998theory}}
+Suppose that $\{Y_n\}$ is a sequence of random variables with cdf
+\[
+H_n(a) = P(Y_n \leq a)
+\]
+and that there exists a cdf $H$ such that
+\begin{eq}[converges weakly]{eq:R1.11}          % [name] optional, {label}
+H_n(a) \to H(a)
+\end{eq}
+at all points in $a$ at which $H$ is continuous. Then we shall say that the distribution function $H_n$ \textit{converges weakly} to $H$, and that the $Y_n$ have the \textit{limit distribution} $H$, or \textit{convergence in law} to any random variable $Y$ with distribution $H$.
+\end{mdef}
+
+Regarding notation, convergence in law is denoted by $Y_n \overset{\mathcal{L}}{\to} Y$ or by $\mathcal{L}(Y_n) \to H$. Or less symbolically, one could write that $Y_n$ tends in law to $H$ followed by $Y_n \to H$. Another detail regarding \autoref{def:ConvergeL}, that is rather crucial, is that $H(-\infty) = 0$ and $H(+\infty) = 1$, resulting in that no probability mass escapes to $\pm \infty$. A last remark is that it should be clear that convergence in probability implies convergence in law, but the converse doesn't always holds; it does hold whenever the limit for the convergence in law is a constant. We proceed with some important results about convergence in law, we do note that the generalization for convergence in law for multi variable distributions can also be found in \textcite[60--61]{lehmann1998theory} but we omit them in this review.   
+
+\begin{mtheorem}[R1.3][Central Limit Theorem, \cite[Thm.~8.9]{lehmann1998theory}][thm:r1clt]
+Let $X_i$ ($i=1,\ldots, n$) be iid with $E(X_i) = \zeta$ and $var(X_i) = \sigma^2 < \infty$. Then $\sqrt{n}(\bar{X}- \zeta)$ tends in law to $N(0,\sigma^2)$ and hence $\sqrt{n}(\bar{X}-\zeta)/\sigma$ tends in law to $N(0,1)$.
+\end{mtheorem}
+\begin{proof}
+We omit this proof in this review, in part due to its length and also because we haven't covered the more elegant machinery in statistical limit theory that gives an alternative approach to what is often shown in a statistical course at the undergraduate level. However, for the eager reader, the more elegant proof is often cited as the Method of Serfling \citeas[p.~261]{serfling1980approximation}{Polansky2011}. Alternatively, for a less rigorous demonstration do watch the following video on YouTube from \textit{3Blue1Brown} about the CLT (\href{https://www.youtube.com/watch?v=zeJD6dqJ5lo}{HIGHLY RECOMMENDED});  
+\end{proof}
+
+\begin{mtheorem}[R1.4][\cite[Thm.~8.10]{lehmann1998theory}][thm:linearlaw]
+If $Y_n \overset{\mathcal{L}}{\longrightarrow} Y$, and $A_n$ and $B_n$ tend in probability to $a$ and $b$, respectively, then 
+\[A_n + B_nY_n \overset{\mathcal{L}}{\longrightarrow} a +bY\] 
+\end{mtheorem}
+\begin{proof}    
+\end{proof}
+
+With the theorem above, proving the Delta Method (a primary topic on this review) becomes surprisingly simply. 
+    
+\subsection{Delta Method}
+
+\begin{mtheorem}[R1.5][Delta Method \cite[Thm.~8.12]{lehmann1998theory}][thm:deltamethod]
+If  
+\begin{eq}[CAN]{eq:R1.12}          % [name] optional, {label}
+\sqrt{n}[T_n - \theta] \overset{\mathcal{L}}{\to} N(0, \tau^2)
+\end{eq}
+Then
+\begin{eq}[(first-order) delta method]{eq:R1.13}          % [name] optional, {label}
+\sqrt{n}[h(T_n) - h(\theta)] \overset{\mathcal{L}}{\to} N(0, \tau^2[h'(\theta)]^2),
+\end{eq}
+provided that $h'(\theta)$ exists and is distinct from zero.
+\end{mtheorem}
+\vspace{0.5cm}
+The hypothesis for  \nameref{thm:deltamethod} is often called \eqnameref{eq:R1.12}, which abbreviates from Consistent and Asymptotically Normal. This is since $T_n$ is asymptotically normal for $\theta$, with asymptotic variance $\tau^2$. While the conclusion can be cited as (first-order) delta method as there is actually a (second-order) delta method (\cite[Thm.~8.14]{lehmann1998theory}), which for exponential families one often only uses the (first-order) delta method (\cite[14]{Efron2022}). This terminology about first and second order is mentioned because is directly connected to the Taylor Series, which is how we initiate the proof the Delta Method:
+
+\begin{proof}[Proof for Delta Method]
+Consider the first order Taylor expansion of $h(T_n)$ around $h(\theta)$:
+\begin{eq}[]{eq:R1.14}          % [name] optional, {label}
+h(T_n) = h(\theta) + (T_n - \theta)[h'(\theta) + R_n]
+\end{eq}
+From \eqnameref{eq:R1.14} subtract both sides by $h(\theta)$ and multiply them by $\sqrt{n}$ giving us
+\begin{eq}[]{eq:R1.15}          % [name] optional, {label}
+\sqrt{n}[h(T_n) - h(\theta)]  = (h'(\theta) + R_n)\cdot \sqrt{n}[T_n - \theta]
+\end{eq}
+The right--hand side of the above has the form as in \autoref{thm:linearlaw}, that is $B_n \coloneqq h'(\theta) + R_n$ and $Y_n \coloneqq \sqrt{n}[T_n - \theta]$ where $A_n \coloneqq 0$. Observe that \eqnameref{eq:R1.12} already gives us that $Y_n \overset{\mathcal{L}}{\longrightarrow} Y \sim N(0,\tau^2)$, and so we can write $T_n - \theta = \frac{1}{\sqrt{n}}(T_n - \theta)$ since numerically $\frac{1}{\sqrt{n}} \to 0$, by \autoref{thm:linearlaw} $T_n - \theta \overset{\mathcal{L}}{\longrightarrow} 0 \cdot Y = 0$. Hence $T_n\overset{p}{\longrightarrow} \theta$\footnote{Remember that in general Convergence in Law doesn't guarantee convergence in probability, however if convergence in law has its limit as a constant the implication holds. In context, we have $T_n - \theta \overset{\mathcal{L}}{\longrightarrow} 0$ (a constant), or equivalent to $T_n \overset{\mathcal{L}}{\longrightarrow} 0$;  and so we can guarantee that $T_n \overset{P}{\to } \theta$}. Now because $R_n$ is a function of $T_n$ that is continuous at $\theta$ with value 0 there, we then have $R_n \overset{P}{\to} 0$. Using this we have that $B_n = h'(\theta) + R_n \overset{P}{\to} h'(\theta)$. Now take the left--hand side from \eqnameref{eq:R1.15} using what we just proved on the right--hand side:
+\begin{eq}[]{eq:R1.16}          % [name] optional, {label}
+\sqrt{n}[h(T_n) - h(\theta)]  \overset{\mathcal{L}}{\longrightarrow} 0 + B\cdot Y = h'(\theta)Y 
+\end{eq}
+To obtain the desired result of \eqnameref{eq:R1.13}, remember that $Y \sim N(0,\tau^2)$, so a constant multiple of $cY$ gives us $N(0,c^2\tau^2)$ this is directly from the fact that a linear transformation of a normal is normal and $Var(cY) = c^2Var(Y)$. Now we have that $c = h'(\theta)$, applying this to \eqnameref{eq:R1.16} gives us 
+\[
+h'(\theta)Y \sim N(0, \tau^2[h'(\theta)]^2)
+\]
+thereby obtaining exactly what \autoref{thm:deltamethod} proposed.
+\end{proof}
+
+\begin{mexample}[(R1)][Limit of Binomial, \cite[Example.~8.13]{lehmann1998theory}][ex:r1-3]
+Let $X_i$, $i = 1,2,\ldots$, be independent Bernoulli($p$) random variables and let the statistics $T_n =\sum_{i=1}^n \frac{1}{n}X_i$. By CLT (\autoref{thm:r1clt})
+\begin{eq}[]{eq:R1.17}          % [name] optional, {label}
+\sqrt{n}(T_n - p)  \overset{\mathcal{L}}{\longrightarrow} N[0, p(1-p)]
+\end{eq}
+this is because $E(T_n) = p$ and $var(T_n) = p(1-p)$. Suppose now that we are interested in the large sample behaviour of the estimate $T_n(1-T_n)$ of the varaince $h(p) = p(1-p)$. Since $h'(p) = 1-2p$ it follow from Delta Method (\autoref{thm:deltamethod}) that
+\begin{eq}[]{eq:R1.18}          % [name] optional, {label}
+\sqrt{n}[(]T_n(1-T_n) - p(1-p)]\overset{\mathcal{L}}{\longrightarrow} N[0, (1-2p)^2p(1-p)]
+\end{eq}
+where $p\neq 1/2$ otherwise we get $N(0,0)$ which gives us no information.
+\end{mexample}
+
+
+% Todo exercises:
+% Primary:
+% 8.1 (a), (b);
+% 8.2;
+% 8.8 (a);
+% 8.15;
+% 8.17;
+
+% Secondary:
+% 8.13;
+% 8.18: (a), (b);
+% 8.11.
+
+\subsection{Maximum Likelihood Estimation}
+
+
+
+\subsection{Cramer--Rao Lower Bound}
+
+
+
+    
+
+
+
+\end{assignment}

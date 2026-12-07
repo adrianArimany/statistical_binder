@@ -1,0 +1,93 @@
+\ProvidesPackage{sty/docEnv/envProof}
+
+% -----------------------------
+% Boolean: compile demostracion?
+% Default: true
+% Call \CompileDemostracionOff anywhere in the preamble to suppress all proofs.
+% -----------------------------
+\newif\ifcompiledemostracion
+\compiledemostraciontrue
+
+\newcommand{\CompileDemostracionOn}{\compiledemostraciontrue}
+\newcommand{\CompileDemostracionOff}{\compiledemostracionfalse}
+
+% +b captures the entire body as an argument.
+% When suppressed, #2 is never expanded, so floats/blank-lines inside
+% the proof body are silently discarded with no errors.
+\NewDocumentEnvironment{demostracion}{O{Demostración} +b}{%
+  \ifcompiledemostracion
+    \par\noindent\textbf{#1.}\par\noindent
+    #2%
+    \hfill$\blacksquare$\par\vspace{1em}%
+  \fi
+}{}
+
+\makeatletter
+\RenewDocumentEnvironment{proof}{O{\proofname} +b}{%
+  \ifcompiledemostracion
+    \par\pushQED{\qed}%
+    \normalfont
+    \topsep6\p@\@plus6\p@\relax
+    \trivlist
+    \item[\hskip\labelsep\bfseries #1.]%
+    \mbox{}%
+    \par\noindent\ignorespaces
+    #2%
+    \popQED\endtrivlist\@endpefalse
+  \fi
+}{}
+\makeatother
+
+
+
+
+% -----------------------------
+% Boolean: compile demostracion?
+% Default: true
+% User can put in main preamble:
+%   \compiledemostracionfalse
+% to disable the environment content.
+% -----------------------------
+% \newif\ifcompiledemostracion
+% \compiledemostraciontrue
+
+% \newcommand{\CompileDemostracionOn}{\compiledemostraciontrue}
+% \newcommand{\CompileDemostracionOff}{\compiledemostracionfalse}
+
+% % If comment package is available, define exclusion environment safely
+% \providecommand{\excludecomment}[1]{%
+%   % Fallback if comment.sty isn't loaded: define as a gobble environment
+%   \expandafter\newenvironment\csname #1\endcsname{\ignorespaces}{\ignorespaces}%
+% }
+
+% % -----------------------------
+% % Base demostracion environment
+% % -----------------------------
+% \ifcompiledemostracion
+% \NewDocumentEnvironment{demostracion}{O{Demostración}}{%
+%   \par\noindent\textbf{#1.}\par\noindent
+% }{%
+%   \hfill$\blacksquare$\par\vspace{1em}%
+% }
+% \makeatletter
+% \renewenvironment{proof}[1][\proofname]{%
+%   \par\pushQED{\qed}%
+%   \normalfont
+%   \topsep6\p@\@plus6\p@\relax
+%   \trivlist
+%   \item[\hskip\labelsep\bfseries #1.]%
+%   \mbox{}%
+%   \par\noindent\ignorespaces
+% }{%
+%   \popQED\endtrivlist\@endpefalse
+% }
+% \makeatother
+% \else
+%   % Exclude content entirely when disabled
+%   \excludecomment{demostracion}%
+%   \excludecomment{proof}%
+% \fi
+
+
+
+

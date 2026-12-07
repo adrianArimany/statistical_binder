@@ -1,0 +1,79 @@
+% design/header/HeaderB.tex
+%
+% This is the base header:
+%       Topics on Review:
+%           1.                      3.
+%           2.                      4.
+%       Completed on:
+%       ----------------------------
+%                   Title
+%
+% Usage:
+%   \begin{assignment}[
+%     header   = HeaderB,
+%     title    = {Review 1},
+%     duedate  = {3 Dec 2026},
+%     topics   = {Exponential families, Poisson model,
+%                 {MLE, sufficiency and completeness}, Fisher information}
+%   ]
+%
+% - Topics are separated by commas; wrap a topic in {braces} if it
+%   contains a comma itself.
+% - Any number of topics works: the first half goes in the left column,
+%   the rest in the right column (numbered down the columns, as above).
+% - If no topics are given, the "Topics on Review" block is omitted.
+%
+% design/header/HeaderB.tex
+\makeatletter
+\ExplSyntaxOn
+
+% #1 = comma list of topics -> two numbered columns
+\cs_set_protected:Npn \headerb_topics:n #1
+  {
+    \seq_clear_new:N \l__headerb_topics_seq
+    \seq_set_from_clist:Nn \l__headerb_topics_seq {#1}
+    % left column gets ceil(n/2) topics
+    \int_set:Nn \l_tmpa_int
+      { \int_div_truncate:nn { \seq_count:N \l__headerb_topics_seq + 1 } { 2 } }
+    \par\noindent\hspace*{1.5em}
+    \begin{minipage}[t]{\dim_eval:n { 0.5\linewidth - 1.5em }}
+      \raggedright
+      \seq_map_indexed_inline:Nn \l__headerb_topics_seq
+        { \int_compare:nT { ##1 <= \l_tmpa_int } { \headerb_item:nn {##1} {##2} } }
+    \end{minipage}
+    \begin{minipage}[t]{0.5\linewidth}
+      \raggedright
+      \seq_map_indexed_inline:Nn \l__headerb_topics_seq
+        { \int_compare:nT { ##1 > \l_tmpa_int } { \headerb_item:nn {##1} {##2} } }
+    \end{minipage}
+    \par
+    \vspace{0.6em}
+  }
+\cs_set_protected:Npn \headerb_item:nn #1#2
+  {
+    \hangindent=1.8em \hangafter=1
+    \makebox[1.8em][l]{#1.}#2 \strut \par
+  }
+\cs_set_eq:NN \HeaderBTopics \headerb_topics:n
+
+\ExplSyntaxOff
+
+\@ifundefined{useHeaderB}{%
+  \newcommand{\useHeaderB}{%
+    % topics block (only if the assignment gave topics=...)
+    \ifx\asgn@topics\@empty\else
+      \noindent\textbf{Topics on Review:}\par
+      \smallskip
+      \expandafter\HeaderBTopics\expandafter{\asgn@topics}%
+    \fi
+    \noindent\textbf{Completed on:} \@duedate\par
+    \vspace{0.5em}%
+    \noindent\rule{\textwidth}{0.5pt}\par
+    \ifx\@assignmenttitle\@empty\else
+      \begin{center}\textbf{\Large \@assignmenttitle}\end{center}
+      \vspace{1em}%
+    \fi
+  }%
+}{}%
+
+\makeatother

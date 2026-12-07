@@ -1,0 +1,86 @@
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={Propositions in  Exponential Families},
+  duedate={\today},
+  toc=true,
+  toctitle={Propositions in Exponential Families},
+  exlist=false,
+  label= asg:prop
+]
+
+\begin{quote}
+    These propositions are results that either where not presented or where suggested without formally declaring on \textcite{Efron2022}. Note that some assignments have additional proposition that are often used to prove the problem at hand. Please read the table below to locate them.
+\end{quote}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Additional Propositions on assignments by location}
+  \label{tab:assigmentsProposition}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Proved?} & \textbf{H. No.} & \textbf{Statement} & \textbf{notes} \\
+    \midrule
+    False & 1.1 & On $\mathbb{R}$ the map $x \mapsto e^{\eta x}$ is convex. & \\
+    False & 1.4 & Change of parametrization & Identity that says $H' =\frac{\dot{h}}{V}$ \\
+    False & 1.6 & Discrete form for Lemma 1.1 & $E_\eta\bigl[r(y)\bigr] \;=\; e^{\eta}\bigl(1-g_\eta(y_1)\bigr)$ \\
+    False & 1.6 & Lemma 1.1 directly for the Poisson distribution & $E_\eta[y]=e^{\eta}=\mu$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+% \begin{mprop}[3][][prop:3]
+
+% \end{mprop}
+
+\begin{mprop}[][Prop 1][prop:1]
+Given $\exp[\psi(\eta)] = \int_{\mathcal{Y}} e^{\eta y} g_0(y) m(dy)$. If we a derivative with respect to $\eta$ then
+\begin{itemize}
+    \item $\dot{\psi}(\eta) = \mu_{\eta} = E_{\eta}[Y]$
+    \item $\Ddot{\psi}(\eta) = V_{\eta} = Var_{\eta}[Y]$
+\end{itemize}
+Where $E_{\eta}$ and $Var_{\eta}$ are the expectation and variance under the density $g_{\eta}$. 
+\end{mprop}
+\begin{proof}
+The solution to this has already been justified on the note for expectation and variance, and moreover it is based on proposition 3. 
+\end{proof}
+
+\begin{mprop}[][Prop 2][prop:2]
+From Proposition 1, we have that
+\[
+\dot{\mu} = \frac{d\mu}{d\eta} = V_{\eta} > 0
+\]
+prove that the mapping from $\eta$ to $\mu$ is injective, increasing, and differentiable over $C^{\infty}$.
+\end{mprop}
+\begin{proof}
+This proposition is directly shown Exercise 1.4, known as the Change of parametrization. 
+\end{proof}
+
+\begin{mprop}[][Prop 3: (Brown 1986, Thm 2.2)][prop:3]
+Let $\nu$ be a measure on $\mathbb{R}^k$ and $f$ a measurable function, and set 
+\[
+\Theta_f = \Big\{ \theta \in \mathbb{R}^k \ : \ \int |f(x)|e^{\theta \cdot x}\nu(dx) < \infty \Big\}
+\]
+Then on the interior int $\Theta_f$ the function
+\[
+h(\theta)=\int f(x) e^{\theta\cdot x}\nu(dx)
+\]
+is analytic, in fact it extends analytically to complex $\theta$ in a strip. And moreover its partial derivatives of all orders exists and can be computed by differentiating under the integral sign:
+\[
+\frac{\partial^{|\alpha|}}{\partial\theta^{\alpha}} h(\theta) = \int f(x) x^{\alpha}e^{\theta\cdot x} \nu(dx),
+\]
+And these integrals converge absolutely. Here $\alpha$ is a multi-index, $|\alpha|$ its total order, and $x^{\alpha} = x_1^{\alpha_1} \cdots x_k^{\alpha_k}$
+\end{mprop}
+\begin{proof}
+    
+\end{proof}
+
+
+\begin{mprop}[][Prop 4][prop:4]
+\end{mprop}
+
+
+
+
+\end{assignment}

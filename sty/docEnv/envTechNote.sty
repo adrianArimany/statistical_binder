@@ -1,0 +1,93 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sty/docEnv/envTechNote}[2026/11/17 Technical note environment]
+
+% ---------------------------------------------------------------
+% Counters
+% ---------------------------------------------------------------
+\newcounter{tnote}            % automatic numbering
+% For per-section numbering (e.g. "Technical Note 2.3"), use instead:
+% \newcounter{tnote}[section]
+% \renewcommand{\thetnote}{\thesection.\arabic{tnote}}
+
+\newcounter{tnote@manual}     % dummy counter: gives hyperref a unique
+                              % anchor when a manual number is used
+
+% Names used by \autoref (hyperref)
+\providecommand{\tnoteautorefname}{Technical Note}
+\providecommand{\tnote@manualautorefname}{Technical Note}
+
+% Names used by \cref / \Cref (cleveref), only if it is loaded
+\AtBeginDocument{%
+  \@ifpackageloaded{cleveref}{%
+    \crefname{tnote}{technical note}{technical notes}%
+    \Crefname{tnote}{Technical Note}{Technical Notes}%
+    \crefname{tnote@manual}{technical note}{technical notes}%
+    \Crefname{tnote@manual}{Technical Note}{Technical Notes}%
+  }{}%
+}
+
+% ---------------------------------------------------------------
+% Helpers
+% ---------------------------------------------------------------
+% \tnote@ifblank{<arg>}{<true>}{<false>} : tests for an empty argument
+\newcommand{\tnote@ifblank}[1]{%
+  \if\relax\detokenize{#1}\relax
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi}
+
+% Automatic number: step the real counter
+\newcommand{\tnote@setauto}{%
+  \refstepcounter{tnote}%
+  \protected@edef\tnote@number{\thetnote}}
+
+% Manual number: do NOT touch the real counter, but make \ref print #1
+\newcommand{\tnote@setmanual}[1]{%
+  \refstepcounter{tnote@manual}%          new hyperref anchor
+  \protected@edef\tnote@number{#1}%
+  \protected@edef\@currentlabel{#1}}%     what \ref will print
+
+% ---------------------------------------------------------------
+% Environment
+%   #1 = manual number (optional; empty or omitted -> automatic)
+%   #2 = title       (optional; shown in parentheses)
+%   #3 = label       (optional; default is tn:<number>)
+% ---------------------------------------------------------------
+\NewDocumentEnvironment{technote}{o o o}
+{%
+  \par\medskip\noindent
+  % --- number ---
+  \IfNoValueTF{#1}
+    {\tnote@setauto}
+    {\tnote@ifblank{#1}{\tnote@setauto}{\tnote@setmanual{#1}}}%
+  % --- label ---
+  \IfNoValueTF{#3}
+    {\label{tn:\tnote@number}}
+    {\tnote@ifblank{#3}{\label{tn:\tnote@number}}{\label{#3}}}%
+  % --- heading ---
+  \textbf{Technical Note \tnote@number}%
+  \IfNoValueF{#2}{\tnote@ifblank{#2}{}{\ (\textit{#2})}}%
+  \textbf{.}\par\noindent\ignorespaces
+}
+{\par\medskip}
+
+% Convenience reference command
+\newcommand{\tnref}[1]{Technical Note~\ref{#1}}
+
+\endinput
+
+
+% \begin{technote}
+% Automatically numbered, auto-labelled as tn:1.
+% \end{technote}
+
+% \begin{technote}[][Floating-point rounding][tn:float]
+% Auto number, with a title and a custom label.
+% \end{technote}
+
+% \begin{technote}[B.4][Compiler flags]
+% Manual number B.4, auto-labelled as tn:B.4.
+% \end{technote}
+
+% See \tnref{tn:float}, \ref{tn:B.4}, \autoref{tn:1}, or \cref{tn:float}.

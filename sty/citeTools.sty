@@ -1,0 +1,96 @@
+% sty/citeTools.sty
+\ProvidesPackage{sty/citeTools}
+% Needs biblatex with biber (load this AFTER \usepackage{biblatex} in main.tex).
+%
+% ==================================================================
+% TWO .bib FILES: WHAT YOU READ vs WHAT YOU ONLY KNOW SECONDHAND
+% ==================================================================
+%   reference.bib   works you actually read/used          -> "References"
+%   secondary.bib   works you did NOT read yourself; you   -> "Cited indirectly"
+%                   only know them because a work you read
+%                   cites them
+%
+% The FILE decides the list: every entry in secondary.bib is tagged
+% automatically (keyword "secondary") when biber runs. If you later read
+% such a work yourself, just move its entry to reference.bib.
+% Each key must be in only ONE of the two files.
+%
+% ==================================================================
+% CITING
+% ==================================================================
+% Something you read (entry in reference.bib), as always:
+%   \cite{Efron2022}, \parencite{...}, \textcite{...}
+%
+% Something you know secondhand (entry in secondary.bib), say where from:
+%   \citeas[<page in the work you read>]{<original>}{<work you read>}
+%       -> (Fisher 1922, as cited in Efron 2022, p. 12)
+%   \textciteas[<page>]{<original>}{<work you read>}
+%       -> Fisher (1922, as cited in Efron 2022, p. 12)
+%   The [<page>] part is optional.
+%
+%   Example:
+%     The likelihood principle goes back to Fisher
+%     \citeas[p.~12]{Fisher1922}{Efron2022}.
+%
+% ==================================================================
+% BIBLIOGRAPHY
+% ==================================================================
+%   \printbibliographysplit   (at the end of main.tex) prints
+%     "References"         cited entries from reference.bib
+%     "Cited indirectly"   cited entries from secondary.bib
+%   A list with nothing cited in it is not printed (no empty heading).
+%   Change the titles with:
+%     \renewcommand{\BibDirectTitle}{Bibliography}
+%     \renewcommand{\BibIndirectTitle}{Secondary sources}
+%   Some styles (e.g. APA) list only the works you read: then use
+%     \printbibliography[notkeyword=secondary]
+%   instead of \printbibliographysplit.
+%
+%   After adding citations: run pdflatex, biber, pdflatex, pdflatex.
+% ==================================================================
+
+% Name of the file with the secondhand works (must match \addbibresource).
+\providecommand{\SecondaryBibFile}{secondary.bib}
+
+% Tag every entry of secondary.bib with the keyword "secondary" (done by biber).
+\DeclareSourcemap{
+  \maps[datatype=bibtex]{
+    \map[overwrite]{% overwrite: also tag entries that already have keywords
+      \perdatasource{\SecondaryBibFile}
+      \step[fieldset=keywords, fieldvalue={,secondary}, append]
+    }
+  }
+}
+
+% Record whether anything from each file was cited (to skip empty lists).
+\newif\ifcitetools@anydirect
+\newif\ifcitetools@anysecondary
+\AtEveryCitekey{%
+  \ifkeyword{secondary}%
+    {\global\citetools@anysecondarytrue}%
+    {\global\citetools@anydirecttrue}%
+}
+
+% \citeas[<postnote for the work you read>]{<original>}{<work you read>}
+\NewDocumentCommand{\citeas}{o m m}{%
+  (\cite{#2}, as cited in
+  \IfValueTF{#1}{\cite[#1]{#3}}{\cite{#3}})%
+}
+\NewDocumentCommand{\textciteas}{o m m}{%
+  \citeauthor{#2}\ (\citeyear{#2}, as cited in
+  \IfValueTF{#1}{\cite[#1]{#3}}{\cite{#3}})%
+}
+
+\newcommand{\BibDirectTitle}{References}
+\newcommand{\BibIndirectTitle}{Cited indirectly}
+
+% (\printbibliography may be redefined in main.tex to print nothing when
+%  nothing was cited; this command goes through it, so that still applies.)
+\newcommand{\printbibliographysplit}{%
+  \ifcitetools@anydirect
+    \printbibliography[notkeyword=secondary, title={\BibDirectTitle}]%
+  \fi
+  \ifcitetools@anysecondary
+    \printbibliography[keyword=secondary, title={\BibIndirectTitle}]%
+  \fi
+}

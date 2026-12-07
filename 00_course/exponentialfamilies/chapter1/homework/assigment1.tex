@@ -1,0 +1,83 @@
+\documentclass[../../main.tex]{subfiles}   % 2 folders below main.tex
+\begin{document}
+
+
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={Homework 1.1 },
+  duedate={25 November 2026},
+  toc=true,
+  exlist = false,
+  label= asg:hw1
+]
+
+\subsection[1.1]{Homework 1.1}{
+Use convexity to prove that if $\eta_1$ and $\eta_2$ $\in A$ then so does any point in the interval $[\eta_1, \eta_2]$ (implying that $A$ is possibly infinite interval in $\mathcal{R}^1$)
+}
+
+
+Remember that here $A$ means:
+\[
+    A = \{ \eta \ : \ \int_{\mathcal{Y}} e^{\eta y} g_0(y)m(dy)< \infty\}
+\]
+\begin{proof}
+To prove that for any $\eta_k \in [\eta_1,\eta_2]$ we have $\eta_k \in A$. Let A be the set as defined above such that $\eta_1, \eta_2 \in A$, so we have that with $y \in \mathcal{Y}$; and let $t \in [0,1]$, then we have 
+\[
+e^{\psi(\eta_1)} = \int_{\mathcal{Y}} e^{\eta_1 y}g_0(y)m(dy) 
+\]
+and 
+\[
+e^{\psi(\eta_2)} = \int_{\mathcal{Y}} e^{\eta_2 y} g_0(y)m(dy)
+\]
+Using Proposition $A$ with convex mapping $\eta \mapsto e^{\psi(\eta)}$, and suppose that $\eta_k \in [\eta_1, \eta_2]$ such that $\eta_k = (1-t)\eta_1 + t\eta_2$
+\[
+\varphi_{\psi}(\eta_k)= \varphi_{\psi}((1-t)\eta_1 + t\eta_2)  \leq t\varphi_{\psi}(\eta_1) + (1-t)\varphi_{\psi}(\eta_2) 
+\]
+Since 
+\[
+t\varphi_{\psi}(\eta_1) = te^{\psi(\eta_1)} < \infty \qquad \text{ and } \qquad (1-t)\varphi_{\psi}(\eta_2)=(1-t)e^{\psi(\eta_2)} < \infty 
+\]
+and because $e^{\psi(\eta_k)} \geq 0$ since both $e^{\psi(\eta_1)}, e^{\psi(\eta_2)} \geq 0$, then $0\leq e^{\psi(\eta_k)} < \infty$ that to say that $\eta_k \in A$, as $\eta_k$ is some arbitrary parameter within $[\eta_1, \eta_2]$, the result is obtained.
+\end{proof}
+
+\subsection[Prop. A.1.1]{Proposition A: $\varphi(x) = e^{\eta x}$ is convex}{
+Fix $\eta \in \mathbb{R}$ and define $\varphi_{\eta} : \mathbb{R} \to \mathbb{R}$, by $\varphi_{\eta}(x) = e^{\eta x}$, then
+\begin{enumerate}
+    \item $\varphi_{\eta}$ is convex on $\mathbb{R}$. That is for all $x_1,x_2 \in \mathbb{R}$ and all $\lambda \in [0,1]$,
+    \[
+    \varphi_{\eta}(\lambda x_1 + (1-\lambda)x_2) \leq \lambda \varphi_{\eta}(x_1) + (1-\lambda)\varphi_{\eta}(x_2) 
+    \]
+    \item $\varphi_n$ is strictly convex iff $\eta \neq 0$
+\end{enumerate}
+}
+\begin{proof}[Proof to Proposition A]
+For part 1: Let $x_1,x_2 \in \mathbb{R}$ and $\lambda \in [0,1]$ 
+\[
+\varphi_{\eta}(\lambda x_1 + (1-\lambda)x_2) = e^{\eta(\lambda x_1 + (1-\lambda)x_2)} = e^{\eta\lambda x_1}e^{\eta(1-\lambda)x_2}.
+\]
+By AM-GM, recall that $a^{\lambda}b^{1-\lambda}\leq \lambda a + (1-\lambda)b$ for $a,b >0$. In this case let $a= e^{\eta x_1}$ and $b= e^{\eta x_2}$ hence we get the upper bound
+\[
+\leq \lambda(e^{\eta x_1}) + (1-\lambda)(e^{\eta x_2}) = \lambda\varphi_{\eta}(x_1) + (1-\lambda)\varphi_{\eta}(x_2).
+\]
+Now for part 2: ($\Rightarrow$),  by contradiction suppose that $\eta = 0$, then since we have $\varphi_n$ is strictly convex with (1):
+\[
+e^{\eta\lambda x_1}e^{\eta(1-\lambda)x_2} = 1 <  \lambda(e^{\eta x_1}) + (1-\lambda)(e^{\eta x_2}) = \lambda - \lambda +1 = 1 \Rightarrow 1<1 \qquad (\rightarrow\leftarrow)
+\]
+Hence $\eta \neq 0$.\\
+($\Leftarrow$) Suppose that $\eta \neq 0$, by (1) we have that $\varphi$ is convex, so
+\[
+e^{\eta\lambda x_1 +\eta(1-\lambda)x_2} \leq \lambda(e^{\eta x_1}) + (1-\lambda)(e^{\eta x_2}) 
+\]
+Recall that $e^t \geq 1+t$ with equality whenever $t=0$ so
+\[
+1+\eta\lambda x_1 +\eta(1-\lambda)x_2 \leq e^{\eta\lambda x_1+\eta(1-\lambda)x_2} \leq  \lambda(e^{\eta x_1}) + (1-\lambda)(e^{\eta x_2}) 
+\]
+Notice that whenever $\lambda =0$ or $\lambda =1$ the quality on part 1 is obtained using the property that $e^t \geq 1+t$, which this results whenever $x_1 = x_2$ or $\lambda = 0$, since we have that $\lambda \neq 0$ then strictly convex is obtained with $x_1 \neq x_2$ and $\lambda \in (0,1)$.   
+\end{proof}
+
+
+\end{assignment}
+
+\BinderBibliography
+\end{document}

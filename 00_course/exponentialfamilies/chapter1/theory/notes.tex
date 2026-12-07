@@ -1,0 +1,160 @@
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={Important Notes on Exponential Families},
+  duedate={\today},
+  toc=true,
+  toctitle={Notes on Exponential Families},
+  exlist=false,
+  label= asg:notes
+]
+
+Note 1:
+
+Any member $g_0(y)$ of $\mathcal{G}$ can be chosen as the carrier density, with all the other members as exponential tilts\footnote{The word tilts means "to lean" or "shift towards a bias"} of $g_{\eta_0}$ (1). Importantly, the sample space $\mathcal{Y}$ is the same for all members of $\mathcal{G}$ (2) and all put positive probability on every point in $\mathcal{Y}$. The members of $\mathcal{G}$ are absolutely continuous with respect to each other (3), which greatly reduces the opportunities for pathologies in exponential families (4).
+
+On the above (1):
+
+Using Elfron convention, we have that 
+\[
+g_{\eta}(y) = e^{\eta y - \psi(\eta)}g_0(y), \qquad \eta \in A
+\]
+So if we pick any $\eta_0\in A$ and divide $g_{\eta}$ by $g_{\eta_0}$, we have that $g_0$ cancels:
+\[
+g_{\eta}(y) = e^{(\eta-\eta_0)y - [\psi(\eta) - \psi(\eta_0)]}g_{\eta_0}(y)
+\]
+Because this preserves the form of the exponential family, we then have that $g_{\eta_0}$ is the new carrier, $\eta-\eta_0$ is the new natural parameter, and $\psi(\eta) - \psi(\eta_0)$ is the new normalizer. Resulting in that $g_0$ is not a particular case, emphasizing that is just another point in $\mathcal{G}$, this implies that choosing the carrier should be treated analogously to defining the origin in a calculus problem. 
+
+On the above (2):
+
+The titling factor $e^{\eta y - \psi(\eta)}$ is always strictly positive and finite. So
+\[
+g_{\eta}(y) > 0  \iff g_{0}(y) >0
+\]
+In other words, here tilting changes how much weight each point gets, but it can never create "mass" where $g_0$ had none; since $e^{\eta y}\cdot 0 = 0$. Moreover, it also can't remove mass where $g_0$ had some. This is what it means for every $y$ to belong in the sample space $\mathcal{Y}$. 
+
+On the above (3):
+
+Absolutely continuous is a known concept in measure theory. It essentially means that whatever is impossible under $Q$ is also impossible under $P$.
+
+On the above (4): 
+
+The pathologies Elfron is referring means that if every member of the exponential family share multiples qualities regarding their inherit statistical structures, then any theory designed on them should "well behaved".  The perfect example is the Uniform Distribution which is clear that it doesn't belong to the exponential family. when checking whether any two uniform distributions have similar supports, likelihoods that hit on 0, or even non-standard asymptotics, we find that even two uniform distribution can result in very different characteristics from these properties.
+
+%------------------------------------
+
+% Note 2 on Expectation and Variance. Here $\mu$ is short hand for Expected Value and $V$ is short hand for Variance.
+
+% From Proposition 1, since $V_{\eta} > 0$ then $\psi(\eta)$ has a positive second derivative everywhere (Second derivative criteria), in $\mathcal{R}^1$ this means that $\psi(\eta)$ is convex.
+
+% From Proposition 2, we can index the family $\mathcal{G}$ just as well with $\mu$, the expectation paramter as with $\eta$. Resulting in that functions like $\psi(\eta)$, $E_{\eta}$, and $V_{\eta}$ can just as well be thought of as functions of $\mu$. So we often do not include the argument for these functions, i.e. we would write them like $\psi,V,$ etc.
+
+% Now if we have a parameter $\zeta$ that can be defined as a function of either $\eta$ or $\mu$, such that
+% \[
+% \zeta = h(\eta) = H(\mu).
+% \]
+% And let $\dot{h} = dh/d\eta$ and $H' = dH/d\mu$ then by chain rule:
+% \[
+% H'=\dot{h}\frac{d\eta}{d\mu}= \frac{\dot{h}}{V}
+% \]
+% In other words $h$ and $H$ are describing the same quantity but in two different coordinate systems, this will be important later on.
+
+
+%------------------------------------
+
+Note 3 on def 2:
+
+1) A cumulants are certain linear combination of moments that are easy to deal with in repeating sampling situation. More precisely, cumulants add correctly under independent sampling: if $X$ and $Y$ are independent then the $jth$ cumulant of $X+Y$ is the sum of their $jth$ cumulants, this holding for all j. However this is not true for central $jth$ moments $E_0(Y-\mu_0)^j$ for $j>3$. Note that Cumulants are an algebraic computational tool for simplifying higher-order moment relations, but here we will never go beyond $j=4$. 
+
+
+2) Using a Taylor series for $\psi(n)- \psi(\eta_0)$ has the cumulants $k_j$ of $g_{\eta_0}(y)$ as its coefficients,
+\[
+\psi(\eta)-\psi(\eta_0) = k_1(\eta-\eta_0) + \frac{k_2}{2}(\eta-\eta_0)^2 + \frac{k_3}{6}(\eta-\eta_0)^3 + \ldots
+\]
+Using the dots to indicate the derivative, we would have that 
+\begin{itemize}
+    \item $k_1 = \dot{\psi}(\eta_0)$ here $(=\mu_0)$
+    \item $\Ddot{\eta_0} = k_2$ here $(=V_0)$
+    \item $\dddot{\psi}(\eta_0) = k_3$ here $(=E_0\{Y-\mu_0\}^3)$
+    \item $\ddddot{\psi}(\eta_0) = k_4$ here $(= E_0\{Y-\mu_0\}^4-3V_0^2)$
+\end{itemize}
+
+\[
+\text{SKEWNESS}(Y) = \frac{E(Y-EY)^3}{(Var(Y))^{3/2}} \equiv \gamma = \frac{k_3}{k_2^{3/2}} 
+\]
+\[
+\text{KURTOSIS}(Y) = \frac{E(Y-EY)^4}{(Var(Y))^2} -3 \equiv \delta = \frac{k_4}{k_2^2}
+\]
+Putting this together if $Y\sim g_{\eta}(\cdot)$ is an exponential family then
+\[
+Y \sim \left[ \underset{\text{ expectation }}{\dot{\psi}}, \underset{\text{ standard deviation }}{\ddot{\psi}^{1/2}}, \underset{\text{ skewness }}{\dddot{\psi}/\ddot{\psi}^{3/2}}, \underset{\text{ Kurtosis }}{\ddddot{\psi}/\ddot{\psi} ^2}\right]
+\]
+
+Note 3.1 on Moments for Exponential families.
+
+In practice (for proofs) is easy to confuse notation with cumulants, and as a side note, cumulants are not the same as cumulative. Cumulants attempt to describe "geometry" for a known parameter under its distribution, which are essentially numerical summary constants\footnote{Here we have a important distinction between cumulants and cumulative, in which cumulants are just constants, while cumulative denotes a function that represents the density of the distribution.}. \textcite{Efron2022} has a particular notation that needs to be examined with attention. Remember that we are trying to represent the geometry from an exponential family. So we used 
+\[
+\exp\{\psi(\eta)\} = \int_{\mathcal{Y}} f(y)e^{y\eta}g_0(y)m(dy) \qquad \qquad (1)
+\]
+\begin{quote}
+    Elfron, like in Physics, uses the top dot as a indication of a derivative on a very specific variable. Here we use the top dot, i.e. $\dot{\psi}$, to indicate that it was derived by the exponential family natural parameter, i.e. $\eta$. And this goes for any other function. Again, if an object has a top dot, like $\dot{V}$ this explicitly means $\frac{dV}{d\eta}$. And if we have a subscript like $\dot{\psi}(\eta_0)$ it means that its natural parameter is valued on $\eta_0 := \eta =0$. This is what would be the case for $\mu_0$ on equation (2.1).
+\end{quote}
+
+If on (1) we derived with respect to $\eta$ we would obtained the expectation under $\eta$ for that given exponential family:
+\[
+\mu_{\eta} = E_{\eta}[f(y)] = \dot{\psi}(\eta) = \frac{d}{d\eta}e^{\psi(\eta)} = \frac{\int_{\mathcal{Y}}f(y)e^{y\eta}g_0(y)m(dy)}{e^{\psi(y)}} = \int_{\mathcal{Y}}f(y)e^{y\eta -\psi(\eta)}g_0(y) m(dy) \qquad \qquad (2)
+\]
+Again $\mu_{\eta}$ corresponds to the expected value (or first moment), and its subscript $\eta$ represents the parameter that is being evaluated on the exponential family. So in particular, when we say $\mu_0$ this simply means that the parameter is valued "0", i.e. 
+\[
+\mu_{0} = \int_{\mathcal{Y}}f(y)e^{y\cdot 0 -\psi(0)}g_0(y) m(dy) = \int_{\mathcal{Y}} f(y)e^{-\psi(0)}g_0(y)m(dy) \qquad \qquad (2.1)
+\]
+Which as discussed before $e^{-\psi(0)}$ may represent another probability density, if that where the case $e^{-\psi(0)} = 1$; otherwise, as in the case with Poisson, we need to modify $g_0(y)$ to ensure that $e^{-\psi(0)}$ is normalized. 
+
+\begin{quote}
+    In case is not evident, when evaluating the expected value like in (2), the independent variable for the operator only affects the term f(y), even so, if you read how \textcite{Efron2022} writes it, it would seem like the variable on the operator affects the density $"e^{y\eta - \psi(\eta)}g_0(y)$ and the measure $m(dy)$. However we cite the Law of the Unconscious Statistician \href{https://en.wikipedia.org/wiki/Law_of_the_unconscious_statistician}{(LOTUS)}, to indicates that only the term f(y) is subject to the evaluation, which is often the first term on the expression. 
+\end{quote}
+
+
+Following with this set up, the variance (simply denoted as $V_{\eta}$) follow with more detail from (2). For that we apply a second derivative (or second raw moment),
+\[
+\frac{d^2}{d\eta^2}e^{\psi(\eta)} = (\ddot{\psi}(\eta)+\dot{\psi}(\eta)^2)e^{\psi(\eta)} =\int_{\mathcal{Y}} f(y)^2e^{\eta y}g_0(y) m(dy) \qquad \quad (3)
+\]
+To obtain the variance, divide $e^{\psi(\eta)}$ on (3), giving us $E_{\eta}[f(y)^2] = \ddot{\psi}(\eta)+\dot{\psi}(\eta)^2$, recall that $Var(f(y)) = E[f(y)^2]-(E[f(y)])^2$ with what we had on (2) that $E_{\eta}[f(y)] = \dot{\psi}$ by substitution we obtained
+\[
+V_{\eta} = E_{\eta}[f(y)^2] - (E_{\eta}[f(y)])^2 =  (\ddot{\psi}(\eta)+\dot{\psi}(\eta)^2) - (\dot{\psi}(\eta))^2 = \ddot{\psi}(\eta) = \int_{\mathcal{Y}} (f(y)-\underbrace{{\mu}}_{=\dot{\psi}})^2 e^{y\eta-\psi(\eta)}g_0(y) m(dy) \qquad \quad (4)
+\]
+
+\begin{quote}
+    Clearly the reason why we can extract moments directly from the exponential family is non-trivial, and needs a further analytical tool to guarantee that the dominated convergence condition for differentiating inside the integral are always satisfied inside the exponential families. Read  Proposition~\ref{prop:3}, and how is used is take $f\equiv 1$ and $\nu(dy) = g_0(y) m(dy)$. Then $h(\eta) = e^{\psi(\eta)}$, so for $\eta$ in the interior of $A$ you may differentiate under the integral as many times as you like, which justifies $\dot{\psi} = \mu$ and $\ddot{\psi} = V$.
+\end{quote}
+
+
+As a gentle reminder on reference with respect to $\psi$:
+\begin{itemize}
+    \item $\psi$ is the log of the normalizer;
+    \item $\dot{\psi} = k_1 = \mu$ is the mean (or expected value);
+    \item $\ddot{\psi} = k_2= V$ is the variance;
+    \item $\dddot{\psi} = k_3 = E[Y-\mu]^3$ is the third cumulant;
+    \item $\ddddot{\psi} = k_4 = E[Y-\mu]^4 - goi3V^2$ is the fourth cumulant.
+\end{itemize}
+
+%------------------------------------
+
+
+Note 4 on def 3:
+
+On def 3, we have that $\bm{y}$ is a vector, and technically the tilting factor $e^{\eta^{(n)} \Bar{y}}$ is tilting the multivariate carrier density $\prod_{i}^n g_0(y_i)$, and yet, this remains a one-parameter exponential family, because the tilting is in a single direction, along $\bm{1} = (1,\ldots,1)$. 
+
+Moreover, the sufficient statistics $\Bar{y}$ also has a one-parameter exponential family of densities, 
+\[
+g_{\eta}^{(n)}(\Bar{y}) = e^{n(\eta \Bar{y}- \psi}g_0^{(n)}(\Bar{y})
+\]
+where $g_0^{(n)}(\Bar{y})$ is the $g_0$ density of $\Bar{y}$ with respect to $m^{(n)}(d\Bar{y})$, the induced carrying measure.
+
+Also on the form of the exponential family (ignoring the carrier) we can write 
+\[
+e^{\eta S - n\psi} ,\qquad \text{ where } S = \sum_{i=1}^n y_i
+\]
+Here we employed the trick that if we have $n\Bar{y} = S$. This consequentially moves a factor of $n$ from the definition of the natural parameter to the definition of the sufficient statistics. Resulting that for any constant $c$ we can re-expressed an exponential family $\{g_{\eta}(y) = \exp(\eta y - \psi)g_0(y)\}$ by mapping $\eta$ to $\eta/c$ and $y$ to $cy$. Keep this in mind as this is a useful trick in multivariate exponential families.
+
+\end{assignment}

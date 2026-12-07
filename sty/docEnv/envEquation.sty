@@ -1,0 +1,141 @@
+% sty/docEnv/envEquation.sty
+\ProvidesPackage{sty/docEnv/envEquation}
+%
+% Numbered equations that fit the assignment binder:
+%   * numbering restarts at (1) in every assignment (or per exercise, see below)
+%   * hyperlinks stay correct even though numbers repeat across assignments
+%   * an equation can carry a NAME that you can reference later
+%
+% ------------------------------------------------------------------
+% USAGE
+% ------------------------------------------------------------------
+%   \begin{eq}[Poisson pmf]{eq:pois}          % [name] optional, {label}
+%     P_\mu\{Y=y\} = e^{-\mu}\mu^y/y!
+%   \end{eq}
+%
+%   \begin{eq}{eq:psi}                         % no name, just a label
+%     \psi(\eta) = e^{\eta}
+%   \end{eq}
+%
+%   \begin{eq}{}                               % numbered, no label
+%   \begin{eq*} ... \end{eq*}                  % unnumbered
+%
+%   Several lines with ONE number: put aligned inside
+%   \begin{eq}[Cumulants]{eq:cum}
+%     \begin{aligned} a &= b \\ c &= d \end{aligned}
+%   \end{eq}
+%
+% REFERENCES
+%   \eqref{eq:pois}       -> (1)                    (amsmath, as usual)
+%   \cref{eq:pois}        -> eq. (1)                (cleveref, as usual)
+%   \eqname{eq:pois}      -> Poisson pmf            (clickable)
+%   \eqnameref{eq:pois}   -> Poisson pmf (1)        (clickable)
+%   \nameref{eq:pois}     -> Poisson pmf            (hyperref's nameref)
+%   An equation without a name: \eqname shows its number instead.
+%
+% NUMBERING STYLE (put ONE of these in main.tex, after \documentclass)
+%   \EquationsPlain        (1), (2), (3) ... restart in each assignment [default]
+%   \EquationsByExercise   (2.1), (2.2) = exercise 2, equations 1, 2 ...
+%
+% Plain amsmath environments (equation, align, gather, ...) keep working
+% and share the same counter, so \label/\eqref/\cref on them work too.
+% ------------------------------------------------------------------
+
+\RequirePackage{amsmath}
+\RequirePackage{etoolbox}
+
+\makeatletter
+
+% ---------- counter control ----------------------------------------
+
+% Counts assignments; used only to make hyperlink targets unique.
+\newcounter{eqn@asgn}
+
+% report class numbers equations per chapter: remove that.
+\counterwithout{equation}{chapter}
+
+% New assignment -> new link namespace, equations restart at (1).
+\AtBeginEnvironment{assignment}{%
+  \stepcounter{eqn@asgn}%
+  \setcounter{equation}{0}%
+}
+
+\newcommand{\EquationsPlain}{%
+  \counterwithout*{equation}{subsection}%
+  \gdef\theequation{\arabic{equation}}%
+}
+\newcommand{\EquationsByExercise}{%
+  \counterwithin*{equation}{subsection}% reset at every new exercise/subsection
+  \gdef\theequation{\arabic{subsection}.\arabic{equation}}%
+}
+\EquationsPlain
+
+% Unique internal name for hyperref, whatever the visible number is.
+% (Without this, two "(1)" in different assignments would link to the same place.)
+\AtBeginDocument{%
+  \gdef\theHequation{asg\arabic{eqn@asgn}.\arabic{subsection}.\arabic{equation}}%
+}
+
+% ---------- equation names -----------------------------------------
+
+% Names are stored in the .aux file so they are known everywhere,
+% also before the equation appears (needs the usual second compile).
+\def\eqn@setname#1#2{\global\@namedef{eqn@name@#1}{#2}}
+\newcommand{\eqn@writename}[2]{%
+  \protected@write\@auxout{}{\string\eqn@setname{#1}{#2}}%
+}
+
+% Name only (falls back to the number if the equation has no name).
+\NewDocumentCommand{\eqname}{m}{%
+  \@ifundefined{eqn@name@#1}%
+    {\eqref{#1}}%
+    {\hyperref[#1]{\@nameuse{eqn@name@#1}}}%
+}
+% Name + number.
+\NewDocumentCommand{\eqnameref}{m}{%
+  \@ifundefined{eqn@name@#1}%
+    {\eqref{#1}}%
+    {\hyperref[#1]{\@nameuse{eqn@name@#1}~(\ref*{#1})}}%
+}
+
+% ---------- environments -------------------------------------------
+
+% Stores a name/title for \nameref with any \footnote / \footnotemark removed:
+% the heading keeps its footnote, the stored copy (used by \nameref and
+% written to the .aux file) does not. Without this, a \footnote in a name
+% stops the compile with "Use of \\smash doesn't match its definition", and
+% with \protect\footnote every \nameref would print a duplicate footnote.
+% Works with or without \protect in front of \footnote.
+\ExplSyntaxOn
+\providecommand{\mstore@labelname}[1]{
+  \group_begin:
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_remove_all:Nn \l_tmpa_tl { \protect } % typed \protect's are not needed here
+    \def\footnote##1{} % plain macros: expand to nothing inside the copy
+    \def\footnotemark{}
+    \protected@xdef\mstore@tmp{\l_tmpa_tl}
+  \group_end:
+  \let\@currentlabelname\mstore@tmp
+}
+\ExplSyntaxOff
+
+
+% #1 = optional name, #2 = label (may be empty)
+\NewDocumentEnvironment{eq}{o m}{%
+  \IfValueT{#1}{\mstore@labelname{#1}}% for \nameref (footnotes removed)
+  \equation
+  \if\relax\detokenize{#2}\relax\else
+    \label{#2}%
+    \IfValueT{#1}{\eqn@writename{#2}{\@currentlabelname}}%
+  \fi
+}{%
+  \endequation
+}
+
+\NewDocumentEnvironment{eq*}{}{%
+  \csname equation*\endcsname
+}{%
+  \csname endequation*\endcsname
+}
+
+\makeatother

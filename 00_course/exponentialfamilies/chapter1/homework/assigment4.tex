@@ -1,0 +1,116 @@
+\begin{assignment}[
+  header=HeaderA,
+  body=BodyA,
+  title={Homework 1.4 },
+  duedate={December 1, 2026},
+  toc=true,
+  exlist = false,
+  label= asg:hw4
+]
+
+\subsection[Prop. A.1.4]{Proposition A: Change of parametrization}{
+Let $\{g_\eta:\eta\in A\}$ be a non-degenerate one-parameter exponential family and
+$\mu(\eta)=\dot\psi(\eta)$. Then on $\operatorname{int}A$ the map $\eta\mapsto\mu$ is
+$C^\infty$ and strictly increasing with $\dot\mu= d\mu/d\eta = V_\eta>0$, so it has a differentiable
+inverse with $d\eta/d\mu = 1/V_\eta$. Consequently, if $\zeta=h(\eta)=H(\mu)$ with $h$
+differentiable, then
+\[
+  H'(\mu)= \dot{h}(\eta)\frac{d\eta}{d\mu} = \frac{\dot h(\eta)}{V_\eta}.
+\]
+}
+\begin{proof}[Proof for Change of parameterization]
+
+\end{proof}
+
+
+
+
+
+
+
+\begin{quote}
+    A few reminders, here $\delta$ implies kurtosis; $\gamma$ implies skewness; $V$ implies variance; and $\mu$ implies expected value. Remember that we have $\delta =\ddddot{\psi}/\ddot{\psi}^2$, $\gamma = \dddot{\psi}/\ddot{\psi}^{3/2}$, $V = \ddot{\psi}$, and finally $\mu = \dot{\psi}$
+\end{quote}
+
+
+\subsection[1.4]{Homework 1.4}{
+Show that 
+\[
+a) \quad \delta = V'' + \gamma^2 \quad \text{ and } \quad b) \quad \gamma' = \frac{\delta-3/2\gamma^2}{\text{sd}}
+\]
+}
+\begin{proof}
+For (a), observe that from the proposition above we have the following identity
+\[
+\frac{dh}{d\eta} \cdot \frac{d\eta}{d\mu} = \frac{1}{V}\cdot \frac{dh}{d\eta} \iff \frac{d\eta}{d\mu} = \frac{1}{V} 
+\]
+Now if we derive $V$ with respect to $\mu$ we obtained that
+\[
+V' = \frac{dV}{d\mu} \underset{\text{chain rule}}{=} \underbrace{\frac{dV}{d\eta}}_{\dot{V}} \cdot \underbrace{\frac{d\eta}{d\mu}}_{1/V} = \frac{\dot{V}}{V} \iff V' = \frac{\dot{V}}{V}
+\]
+In terms of $\psi$ we have that 
+\[
+V = \ddot{\psi}(\eta) \qquad \text{ read note on Expectation and Variance}
+\]
+And directly from the above we derive by $\eta$
+\[
+\dot{V} =\frac{dV}{d\eta} = \frac{d}{d\eta}\ddot{\psi}(\eta) = \dddot{\psi}(\eta)
+\]
+And hence we obtained that 
+\[
+V' = \frac{\dot{V}}{V} = \frac{\dddot{\psi}}{\ddot{\psi}} 
+\]
+By deriving again $V'$ with respect to $\mu$, we have that
+{\renewcommand{\arraystretch}{2.5}
+\begin{proofarray}
+V'' & = & \dfrac{d}{d\mu}V' & \text{use } \dfrac{d}{d\mu} = \dfrac{1}{V}\dfrac{d}{d\eta}\\
+& = & \dfrac{1}{V}\,\dfrac{d}{d\eta}\left(\dfrac{\dddot{\psi}}{\ddot{\psi}}\right) & \text{quotient rule}\\
+& = & \dfrac{1}{V}\left(\dfrac{\ddddot{\psi}\,\ddot{\psi} - \dddot{\psi}\,\dddot{\psi}}{(\ddot{\psi})^{2}}\right) & \\
+& = & \dfrac{1}{\ddot{\psi}}\left(\dfrac{\ddddot{\psi}}{\ddot{\psi}} - \dfrac{(\dddot{\psi})^{2}}{(\ddot{\psi})^{2}}\right) & V = \ddot{\psi}\\
+& = & \dfrac{\ddddot{\psi}}{(\ddot{\psi})^{2}} - \dfrac{(\dddot{\psi})^{2}}{(\ddot{\psi})^{3}} & \\
+& = & \delta - \gamma^{2} & \text{def. of } \delta,\ \gamma^2
+\end{proofarray}}
+
+Rearranging the above we obtained the answer for (a):
+\[
+\delta = V'' + \gamma^2
+\]
+Now to obtained (b) we need to obtained an equivalent formula for $V''$ that would be dependent on the term $\gamma'$, for that recall that Skewness ($\gamma$) is written as
+\[
+\gamma = \frac{\dddot{\psi}}{(\ddot{\psi})^{3/2}}  = \frac{\dot{V}}{V^{3/2}} \iff \dot{V}  = \gamma V^{3/2} \Rightarrow V' =  \frac{\dot{V}}{V} = \frac{\gamma V^{3/2}}{V} = \gamma V^{1/2} \iff V' = \gamma V^{1/2}
+\]
+We derive $V'$ with respect to $\mu$ (again) and obtained by product rule  followed by the chain rule on the second term\footnote{read the remark at the end of the proof in case the following chain of equalities is confusing to follow.}.
+\[
+V'' =  \gamma'V^{1/2} +  \gamma \frac{d}{d\mu}V^{1/2} = \gamma'V^{1/2} + \gamma\cdot \frac{1}{2}V^{-1/2} \cdot \gamma V^{1/2} = \gamma'V^{1/2} + \frac{1}{2}\gamma^2 \iff V'' = \gamma'V^{1/2} + \frac{1}{2}\gamma^2 
+\]
+From (a) and by definition on the standard deviation (sd),
+\[
+ V'' = \delta-\gamma^2  \quad \text{ and } \quad sd = \sqrt{V} = V^{1/2}
+\]
+So by matching equalities through $V''$:
+\[
+\delta-\gamma^2 = \gamma'V^{1/2} + \frac{1}{2}\gamma^2  \iff  \frac{\delta-3/2\gamma^2}{sd} = \gamma'
+\]
+\end{proof}
+
+\begin{quote}
+\noindent\textit{Remark on obtaining $d/d\mu V^{1/2}$.} In case the shorthand becomes confusing, recall that
+$\operatorname{Var}_\mu(Y) = E_\mu[(Y-\mu)^2]$ and $\operatorname{sd}_\mu(Y) = \sqrt{E_\mu[(Y-\mu)^2]}$,
+so that $V = \operatorname{Var}_\mu(Y)$, $V^{1/2} = \operatorname{sd}_\mu(Y)$ and $V' = \frac{d}{d\mu}\operatorname{Var}_\mu(Y)$. With this reminder, the second term that is applied by a chain rule should be more readable and easier to follow the procedure:
+\[
+\frac{d}{d\mu}V^{1/2}
+= \frac{d}{d\mu}\sqrt{\operatorname{Var}_\mu(Y)}
+= \frac{1}{2\sqrt{\operatorname{Var}_\mu(Y)}}\cdot\frac{d}{d\mu}\operatorname{Var}_\mu(Y)
+= \frac{1}{2}V^{-1/2}\,V'.
+\]
+Substituting $V = \ddot\psi$ and $V' = \dddot\psi/\ddot\psi$,
+\[
+\frac{d}{d\mu}V^{1/2}
+= \frac{1}{2}\cdot\frac{1}{(\ddot\psi)^{1/2}}\cdot\frac{\dddot\psi}{\ddot\psi}
+= \frac{1}{2}\cdot\frac{\dddot\psi}{(\ddot\psi)^{3/2}}
+= \frac{1}{2}\gamma .
+\]
+Which the final equality is directly obtained by how we defined $\gamma$ (i.e. skewness).
+\end{quote}
+
+\end{assignment}
